@@ -139,7 +139,7 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(project_version, changelog_version)
         self.assertEqual(comfy_minimum, ">=0.46.0")
         self.assertIn("Tested ComfyUI version:** 0.47.2", readme)
-        self.assertRegex(changelog, r"^## 1\.6\.3 — 2026-12-08$")
+        self.assertTrue(changelog.startswith("# Changelog\n\n## 1.6.3 — 2026-12-08\n"))
 
 
 if __name__ == "__main__":
