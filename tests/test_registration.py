@@ -122,7 +122,7 @@ class RegistrationTests(unittest.TestCase):
 
         project_version = re.search(r'^version = "([^"]+)"', project, re.MULTILINE).group(1)
         readme_version = re.search(
-            r'^\\*\\*Current version:\\*\\* ([0-9]+\\.[0-9]+\\.[0-9]+)',
+            r'^\*\*Current version:\*\* ([0-9]+\.[0-9]+\.[0-9]+)',
             readme,
             re.MULTILINE,
         ).group(1)
@@ -139,7 +139,7 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(project_version, changelog_version)
         self.assertEqual(comfy_minimum, ">=0.46.0")
         self.assertIn("Tested ComfyUI version:** 0.47.2", readme)
-        self.assertRegex(changelog, r"^## 1\\.6\\.3 — 2026-12-08$")
+        self.assertRegex(changelog, r"^## 1\.6\.3 — 2026-12-08$")
 
 
 if __name__ == "__main__":
