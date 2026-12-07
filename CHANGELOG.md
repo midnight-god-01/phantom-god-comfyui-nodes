@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.3 — 2026-12-08
+
+- Audit the Python model-patcher wrapper integration against ComfyUI 0.47.2.
+- Audit the canvas menu hook and Nodes 2.0 renderer integration against the current ComfyUI frontend API.
+- Declare ComfyUI 0.47.2 as the tested compatibility baseline while retaining backward compatibility with the existing 0.46.0 minimum.
+- Add CI coverage for the supported Python range and ComfyUI compatibility metadata.
+- Update installation, compatibility, and validation documentation.
+
 ## 1.6.2 — 2026-11-22
 
 - Fix Classic LiteGraph detection-panel positioning when resizing Prompt Adherence Enhancer Pro.

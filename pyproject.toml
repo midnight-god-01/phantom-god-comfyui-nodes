@@ -1,6 +1,6 @@
 [project]
 name = "phantom-god-comfyui-nodes"
-version = "1.6.2"
+version = "1.6.3"
 description = "ComfyUI graph arrangement and architecture-aware model enhancement nodes."
 readme = "README.md"
 license = "MIT"
@@ -18,4 +18,5 @@ Repository = "https://github.com/midnight-god-01/phantom-god-comfyui-nodes"
 Documentation = "https://github.com/midnight-god-01/phantom-god-comfyui-nodes#readme"
 
 [tool.comfy]
+# Tested against ComfyUI 0.47.2. The supported lower bound remains 0.46.0.
 requires-comfyui = ">=0.46.0"

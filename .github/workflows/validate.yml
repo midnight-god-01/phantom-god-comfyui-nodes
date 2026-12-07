@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.13"]
+        python-version: ["3.10", "3.12", "3.13"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -66,9 +66,13 @@ jobs:
           package_version = json.loads((root / "package.json").read_text())["version"]
           readme_version = re.search(r'^\*\*Current version:\*\* ([0-9]+\.[0-9]+\.[0-9]+)', (root / "README.md").read_text(), re.MULTILINE).group(1)
           changelog_version = re.search(r'^## ([^ ]+)', (root / "CHANGELOG.md").read_text(), re.MULTILINE).group(1)
-          assert project_version == package_version == readme_version == changelog_version, (
-              project_version, package_version, readme_version, changelog_version
-          )
+          comfy_minimum = re.search(r'^requires-comfyui = "([^"]+)"', project_text, re.MULTILINE).group(1)
+          readme_comfy_minimum = re.search(r'\*\*Requirements:\*\* ComfyUI ([^;]+);', (root / "README.md").read_text(), re.MULTILINE).group(1)
+          assert project_version == package_version == readme_version == changelog_version
+          assert comfy_minimum == ">=0.46.0"
+          assert readme_comfy_minimum == "0.46.0 or newer"
+          assert "Tested ComfyUI version:** 0.47.2" in (root / "README.md").read_text()
+          assert (root / "CHANGELOG.md").read_text().startswith("# Changelog\n\n## 1.6.3 — 2026-12-08\n")
           PY
 
       - name: Run Python package and feature tests
