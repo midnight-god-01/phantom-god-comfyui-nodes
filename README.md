@@ -2,7 +2,8 @@
 
 A ComfyUI custom-node pack for graph arrangement and architecture-aware model enhancement.
 
-**Current version:** 1.6.2
+**Current version:** 1.6.3
+**Tested ComfyUI version:** 0.47.2
 **Requirements:** ComfyUI 0.46.0 or newer; Python 3.10 or newer
 
 ## Features
@@ -20,7 +21,7 @@ To access the commands, right-click an empty area of the graph canvas. These are
 
 Adds an architecture-aware workflow node with exactly one `MODEL` input and one `MODEL` output. All controls are widgets. It adds no CLIP, conditioning, prompt, image, latent, or text-encoder sockets.
 
-The node structurally detects the connected diffusion model and selects the matching adapter:
+The node structurally detects the connected diffusion model and selects the matching adapter. The architecture adapters are validated with synthetic model structures and do not depend on checkpoint downloads:
 
 | Model family | Enhancement path |
 |---|---|
@@ -65,9 +66,9 @@ Restart the ComfyUI server after updating, then hard-refresh the browser interfa
 
 ## Compatibility
 
-The package targets ComfyUI 0.46.0 or newer and Python 3.10 or newer. Both Classic LiteGraph and Nodes 2.0 are supported. The detection display uses ComfyUI's `Comfy.VueNodes.Enabled` setting to select its renderer-specific presentation; switching renderers updates the display without requiring a different node or workflow.
+The package retains a minimum requirement of ComfyUI 0.46.0 and Python 3.10 or newer. Version 1.6.3 has been audited against ComfyUI 0.47.2 and its current frontend APIs. Both Classic LiteGraph and Nodes 2.0 are supported. The detection display uses ComfyUI's `Comfy.VueNodes.Enabled` setting to select its renderer-specific presentation; switching renderers updates the display without requiring a different node or workflow.
 
-Auto Arrange Graph uses ComfyUI's `getCanvasMenuItems` extension hook and the active canvas graph. It reads links from the graph's Map-based link collection and does not use the deprecated `ComfyApp.graph` getter.
+Auto Arrange Graph uses ComfyUI's `getCanvasMenuItems` extension hook and the active canvas graph. It reads links from the graph's Map-based link collection and does not use the deprecated `ComfyApp.graph` getter. The current frontend types continue to expose this hook.
 
 ## Troubleshooting
 
@@ -124,7 +125,7 @@ npm test
 git diff --check
 ```
 
-GitHub Actions runs the Python package and synthetic architecture tests on Python 3.10 and 3.13. It installs CPU-only PyTorch for CI, validates the frontend JavaScript, and runs the Node.js tests. No model weights are downloaded by the test suite.
+GitHub Actions runs the Python package and synthetic architecture tests on Python 3.10, 3.12, and 3.13. The compatibility audit targets ComfyUI 0.47.2; ComfyUI itself is not cloned into CI, so test results do not imply full end-to-end execution against model weights or a running server. It installs CPU-only PyTorch for CI, validates the frontend JavaScript, and runs the Node.js tests. No model weights are downloaded by the test suite.
 
 ## Attribution and licensing
 
