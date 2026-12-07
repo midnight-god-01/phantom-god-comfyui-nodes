@@ -110,6 +110,37 @@ class RegistrationTests(unittest.TestCase):
         self.assertIn("structur", description.lower())
         self.assertIn("Turbo", description)
 
+    def test_version_and_comfyui_compatibility_metadata_are_consistent(self):
+        import json
+        import re
+
+        root = Path(__file__).resolve().parents[1]
+        project = (root / "pyproject.toml").read_text()
+        readme = (root / "README.md").read_text()
+        changelog = (root / "CHANGELOG.md").read_text()
+        package = json.loads((root / "package.json").read_text())
+
+        project_version = re.search(r'^version = "([^"]+)"', project, re.MULTILINE).group(1)
+        readme_version = re.search(
+            r'^\\*\\*Current version:\\*\\* ([0-9]+\\.[0-9]+\\.[0-9]+)',
+            readme,
+            re.MULTILINE,
+        ).group(1)
+        changelog_version = re.search(r'^## ([^ ]+)', changelog, re.MULTILINE).group(1)
+        comfy_minimum = re.search(
+            r'^requires-comfyui = "([^"]+)"',
+            project,
+            re.MULTILINE,
+        ).group(1)
+
+        self.assertEqual(project_version, "1.6.3")
+        self.assertEqual(project_version, package["version"])
+        self.assertEqual(project_version, readme_version)
+        self.assertEqual(project_version, changelog_version)
+        self.assertEqual(comfy_minimum, ">=0.46.0")
+        self.assertIn("Tested ComfyUI version:** 0.47.2", readme)
+        self.assertRegex(changelog, r"^## 1\\.6\\.3 — 2026-12-08$")
+
 
 if __name__ == "__main__":
     unittest.main()
