@@ -1,9 +1,9 @@
 [project]
 name = "phantom-god-comfyui-nodes"
-version = "1.6.3"
+version = "1.6.4"
 description = "ComfyUI graph arrangement and architecture-aware model enhancement nodes."
 readme = "README.md"
-license = "MIT"
+license = { file = "LICENSE" }
 license-files = ["LICENSE", "NOTICE-PROMPT-ADHERENCE.md"]
 requires-python = ">=3.10"
 classifiers = [
@@ -18,5 +18,10 @@ Repository = "https://github.com/midnight-god-01/phantom-god-comfyui-nodes"
 Documentation = "https://github.com/midnight-god-01/phantom-god-comfyui-nodes#readme"
 
 [tool.comfy]
-# Tested against ComfyUI 0.47.2. The supported lower bound remains 0.46.0.
+PublisherId = "midnight-god-01"
+DisplayName = "Phantom God ComfyUI Nodes"
+# This package includes frontend JavaScript extensions in web/js.
+# Comfy Registry reads this path when packaging and installing the node pack.
+# The package root is the extension root, so JS assets are served from web/js.
+includes = ["web/js"]
 requires-comfyui = ">=0.46.0"

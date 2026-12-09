@@ -133,13 +133,18 @@ class RegistrationTests(unittest.TestCase):
             re.MULTILINE,
         ).group(1)
 
-        self.assertEqual(project_version, "1.6.3")
         self.assertEqual(project_version, package["version"])
         self.assertEqual(project_version, readme_version)
         self.assertEqual(project_version, changelog_version)
         self.assertEqual(comfy_minimum, ">=0.46.0")
         self.assertIn("Tested ComfyUI version:** 0.47.2", readme)
-        self.assertTrue(changelog.startswith("# Changelog\n\n## 1.6.3 — 2026-12-08\n"))
+        self.assertTrue(changelog.startswith("# Changelog"))
+        latest_heading = re.search(
+            r"(?m)^## ([0-9.]+) — ([0-9]{4}-[0-9]{2}-[0-9]{2})$",
+            changelog,
+        )
+        self.assertIsNotNone(latest_heading)
+        self.assertEqual(latest_heading.group(1), project_version)
 
 
 if __name__ == "__main__":
