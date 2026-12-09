@@ -113,7 +113,9 @@ The repository keeps backend feature modules, frontend extensions, and tests sep
 └── pyproject.toml
 ```
 
-Comfy Registry metadata declares the `midnight-god-01` publisher, package display name, and `web/js` frontend asset directory. The repository remains installable directly in `ComfyUI/custom_nodes` by Git clone; the `WEB_DIRECTORY` export remains the runtime loader entry point.\n\nThe `features` package automatically discovers Python modules that do not start with an underscore. The enhancer's underscored helper modules are deliberately private and are imported by its main node module; they do not register separate nodes. The pack currently registers one workflow node: Prompt Adherence Enhancer Pro.
+Comfy Registry metadata declares the `midnight-god-01` publisher, package display name, and `web/js` frontend asset directory. The repository remains installable directly in `ComfyUI/custom_nodes` by Git clone; the `WEB_DIRECTORY` export remains the runtime loader entry point.
+
+The `features` package automatically discovers Python modules that do not start with an underscore. The enhancer's underscored helper modules are deliberately private and are imported by its main node module; they do not register separate nodes. The pack currently registers one workflow node: Prompt Adherence Enhancer Pro.
 
 Run validation commands from the repository root:
 
