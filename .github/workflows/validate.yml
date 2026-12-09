@@ -77,8 +77,8 @@ jobs:
           assert comfy_minimum == ">=0.46.0"
           assert readme_comfy_minimum == "0.46.0 or newer"
           assert "Tested ComfyUI version:** 0.47.2" in (root / "README.md").read_text()
-          assert (root / "CHANGELOG.md").read_text().startswith("# Changelog\\n\\n## 1.6.4 — 2026-12-09\\n")
-          assert (root / "CHANGELOG.md").read_text().startswith("# Changelog\n\n## 1.6.3 — 2026-12-08\n")
+          changelog_text = (root / "CHANGELOG.md").read_text()
+          assert re.search(r"^## " + re.escape(project_version) + r" — \\d{4}-\\d{2}-\\d{2}$", changelog_text, re.MULTILINE)
           PY
 
       - name: Run Python package and feature tests
