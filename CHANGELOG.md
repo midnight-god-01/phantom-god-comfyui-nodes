@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.4 — 2026-12-09
+
+- Add the required Comfy Registry publisher identifier and display name to `[tool.comfy]` metadata.
+- Declare the frontend JavaScript asset directory for Registry packaging while retaining the existing `WEB_DIRECTORY` runtime export.
+- Correct the PEP 621 license declaration to use the SPDX-compatible file reference format.
+- Align package, README, changelog, and CI metadata at 1.6.4.
+
 ## 1.6.3 — 2026-12-08
 
 - Audit the Python model-patcher wrapper integration against ComfyUI 0.47.2.
