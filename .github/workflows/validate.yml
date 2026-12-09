@@ -68,7 +68,12 @@ jobs:
           changelog_version = re.search(r'^## ([^ ]+)', (root / "CHANGELOG.md").read_text(), re.MULTILINE).group(1)
           comfy_minimum = re.search(r'^requires-comfyui = "([^"]+)"', project_text, re.MULTILINE).group(1)
           readme_comfy_minimum = re.search(r'\*\*Requirements:\*\* ComfyUI ([^;]+);', (root / "README.md").read_text(), re.MULTILINE).group(1)
+          assert project_version == "1.6.4"
           assert project_version == package_version == readme_version == changelog_version
+          assert 'PublisherId = "midnight-god-01"' in project_text
+          assert 'DisplayName = "Phantom God ComfyUI Nodes"' in project_text
+          assert 'includes = ["web/js"]' in project_text
+          assert 'license = { file = "LICENSE" }' in project_text
           assert comfy_minimum == ">=0.46.0"
           assert readme_comfy_minimum == "0.46.0 or newer"
           assert "Tested ComfyUI version:** 0.47.2" in (root / "README.md").read_text()
