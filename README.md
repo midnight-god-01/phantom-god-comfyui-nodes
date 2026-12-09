@@ -2,7 +2,7 @@
 
 A ComfyUI custom-node pack for graph arrangement and architecture-aware model enhancement.
 
-**Current version:** 1.6.3
+**Current version:** 1.6.4
 **Tested ComfyUI version:** 0.47.2
 **Requirements:** ComfyUI 0.46.0 or newer; Python 3.10 or newer
 
@@ -66,7 +66,7 @@ Restart the ComfyUI server after updating, then hard-refresh the browser interfa
 
 ## Compatibility
 
-The package retains a minimum requirement of ComfyUI 0.46.0 and Python 3.10 or newer. Version 1.6.3 has been audited against ComfyUI 0.47.2 and its current frontend APIs. Both Classic LiteGraph and Nodes 2.0 are supported. The detection display uses ComfyUI's `Comfy.VueNodes.Enabled` setting to select its renderer-specific presentation; switching renderers updates the display without requiring a different node or workflow.
+The package retains a minimum requirement of ComfyUI 0.46.0 and Python 3.10 or newer. Version 1.6.4 has been audited against ComfyUI 0.47.2 and its current frontend APIs. Both Classic LiteGraph and Nodes 2.0 are supported. The detection display uses ComfyUI's `Comfy.VueNodes.Enabled` setting to select its renderer-specific presentation; switching renderers updates the display without requiring a different node or workflow.
 
 Auto Arrange Graph uses ComfyUI's `getCanvasMenuItems` extension hook and the active canvas graph. It reads links from the graph's Map-based link collection and does not use the deprecated `ComfyApp.graph` getter. The current frontend types continue to expose this hook.
 
@@ -113,7 +113,7 @@ The repository keeps backend feature modules, frontend extensions, and tests sep
 └── pyproject.toml
 ```
 
-The `features` package automatically discovers Python modules that do not start with an underscore. The enhancer's underscored helper modules are deliberately private and are imported by its main node module; they do not register separate nodes. The pack currently registers one workflow node: Prompt Adherence Enhancer Pro.
+Comfy Registry metadata declares the `midnight-god-01` publisher, package display name, and `web/js` frontend asset directory. The repository remains installable directly in `ComfyUI/custom_nodes` by Git clone; the `WEB_DIRECTORY` export remains the runtime loader entry point.\n\nThe `features` package automatically discovers Python modules that do not start with an underscore. The enhancer's underscored helper modules are deliberately private and are imported by its main node module; they do not register separate nodes. The pack currently registers one workflow node: Prompt Adherence Enhancer Pro.
 
 Run validation commands from the repository root:
 
