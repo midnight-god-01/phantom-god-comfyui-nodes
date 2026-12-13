@@ -14,7 +14,7 @@ class RegistrationTests(unittest.TestCase):
         package_init = (root / "__init__.py").read_text()
         self.assertIn('WEB_DIRECTORY = "./web/js"', package_init)
         self.assertTrue((root / "web/js/graphArrange.js").is_file())
-        self.assertFalse((root / "web/js/prompt_adherence_enhancer_pro.js").exists())
+        self.assertFalse(any("prompt_adherence_enhancer" in path.name for path in (root / "web/js").glob("*.js")) )
 
 
 if __name__ == "__main__":
