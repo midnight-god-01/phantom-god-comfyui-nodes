@@ -1,10 +1,11 @@
 # Phantom God ComfyUI Nodes
 
-A ComfyUI custom-node pack for graph arrangement.
+A ComfyUI custom-node pack that adds graph-arrangement commands to the canvas.
 
-**Current version:** 1.7.0
+**Current version:** 1.7.1
 **Tested ComfyUI version:** 0.47.2
-**Requirements:** ComfyUI 0.46.0 or newer; Python 3.10 or newer
+**Tested ComfyUI frontend package:** 1.59.15
+**Minimum requirements:** ComfyUI 0.46.0; Python 3.10
 
 ## Features
 
@@ -12,7 +13,7 @@ A ComfyUI custom-node pack for graph arrangement.
 
 Adds two commands to the graph canvas context menu:
 
-- **Arrange (float left)** uses ComfyUI's native graph arrangement.
+- **Arrange (float left)** delegates to ComfyUI's native graph arrangement.
 - **Arrange (float right)** arranges nodes by execution order, right-aligns nodes within columns, and moves upstream nodes toward their earliest downstream use. Save Image and Preview Image nodes are prioritized within each column.
 
 To access the commands, right-click an empty area of the graph canvas. These are canvas actions, not workflow nodes.
@@ -40,13 +41,13 @@ cd phantom-god-comfyui-nodes
 git pull
 ```
 
-Restart the ComfyUI server after updating, then hard-refresh the browser interface with **Ctrl + Shift + R** so the frontend extensions reload.
+Restart the ComfyUI server after updating, then hard-refresh the browser interface with **Ctrl + Shift + R** so the frontend extension reloads.
 
 ## Compatibility
 
-The package retains a minimum requirement of ComfyUI 0.46.0 and Python 3.10 or newer. Version 1.7.0 has been audited against ComfyUI 0.47.2 and its current frontend APIs.
+The package requires ComfyUI 0.46.0 or newer and Python 3.10 or newer. The canvas-menu extension hook, graph execution-order API, node positioning method, and canvas redraw method were checked against ComfyUI frontend package 1.59.15, which is pinned by ComfyUI 0.47.2.
 
-Auto Arrange Graph uses ComfyUI's `getCanvasMenuItems` extension hook and the active canvas graph. It reads links from the graph's Map-based link collection and does not use the deprecated `ComfyApp.graph` getter. The current frontend types continue to expose this hook.
+The extension uses the active canvas graph supplied to ComfyUI's `getCanvasMenuItems` hook. It does not cache a graph globally or use the deprecated `ComfyApp.graph` getter, so the commands operate on the currently active workflow or subgraph.
 
 ## Troubleshooting
 
@@ -56,34 +57,36 @@ Auto Arrange Graph uses ComfyUI's `getCanvasMenuItems` extension hook and the ac
 
 ## Development
 
-The repository keeps backend feature modules, frontend extensions, and tests separate:
+Repository layout:
 
 ```text
 .
-├── __init__.py
+├── .github/
+│   ├── dependabot.yml
+│   └── workflows/
+│       └── validate.yml
 ├── features/
-│   ├── __init__.py
-├── web/
-│   └── js/
-│       ├── graphArrange.js
+│   └── __init__.py
 ├── tests/
 │   ├── graphArrange.test.mjs
 │   ├── test_feature_registry.py
 │   └── test_registration.py
+├── web/
+│   └── js/
+│       └── graphArrange.js
 ├── .editorconfig
 ├── .gitattributes
-├── .github/workflows/validate.yml
 ├── .gitignore
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── LICENSE
+├── README.md
+├── __init__.py
 ├── package.json
 └── pyproject.toml
 ```
 
-Comfy Registry metadata declares the `midnight-god-01` publisher, package display name, and `web/js` frontend asset directory. The repository remains installable directly in `ComfyUI/custom_nodes` by Git clone; the `WEB_DIRECTORY` export remains the runtime loader entry point.
-
-The `features` package automatically discovers Python node modules that do not start with an underscore. The pack currently provides frontend canvas actions and does not register workflow nodes.
+The `features` package automatically discovers future Python node modules that do not start with an underscore. This pack currently registers no workflow nodes; it provides frontend canvas actions only. `WEB_DIRECTORY` remains the ComfyUI frontend loader entry point.
 
 Run validation commands from the repository root:
 
@@ -95,7 +98,7 @@ npm test
 git diff --check
 ```
 
-GitHub Actions validates the Python package, frontend JavaScript, and Node.js tests on Python 3.10, 3.12, and 3.13.
+GitHub Actions runs the Python package checks on Python 3.10, 3.12, and 3.13, and the frontend tests on Node.js 26.
 
 ## Attribution and licensing
 
