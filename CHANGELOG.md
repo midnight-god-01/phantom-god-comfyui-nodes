@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.1 — 2026-12-13
+
+- Fix float-right arrangement to use a real topological order instead of the priority-sorted execution list when moving upstream nodes.
+- Keep cyclic graph components from being assigned negative or invalid layout columns.
+- Correct the README repository tree and remove obsolete enhancer development guidance.
+- Align editor indentation settings, package versions, frontend version checks, and regression coverage.
+
 ## 1.7.0 — 2026-12-13
 
 - Remove Prompt Adherence Enhancer Pro, its architecture adapters, math and detection helpers, frontend display extension, and feature-specific tests.
