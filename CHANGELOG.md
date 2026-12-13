@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 — 2026-12-13
+
+- Remove Prompt Adherence Enhancer Pro, its architecture adapters, math and detection helpers, frontend display extension, and feature-specific tests.
+- Retain Auto Arrange Graph and remove enhancer documentation, attribution notice, and the PyTorch-only CI dependency.
+- Update package metadata and validation checks for the reduced node pack.
+
 ## 1.6.4 — 2026-12-09
 
 - Add the required Comfy Registry publisher identifier and display name to `[tool.comfy]` metadata.
