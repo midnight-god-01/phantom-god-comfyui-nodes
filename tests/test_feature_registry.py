@@ -14,8 +14,11 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertEqual({}, NODE_CLASS_MAPPINGS)
         self.assertEqual({}, NODE_DISPLAY_NAME_MAPPINGS)
 
-    def test_auto_arrange_extension_is_present(self):
-        self.assertTrue((ROOT / "web/js/graphArrange.js").is_file())
+    def test_only_graph_arrange_frontend_extension_is_served(self):
+        extension_files = {
+            path.name for path in (ROOT / "web" / "js").glob("*.js")
+        }
+        self.assertEqual({"graphArrange.js"}, extension_files)
 
     def test_removed_enhancer_files_are_absent(self):
         removed_paths = (
@@ -31,17 +34,35 @@ class FeatureRegistryTests(unittest.TestCase):
         )
         self.assertTrue(all(not (ROOT / path).exists() for path in removed_paths))
 
-    def test_package_versions_are_consistent(self):
-        package_version = json.loads((ROOT / "package.json").read_text())["version"]
+    def test_package_and_frontend_versions_are_consistent(self):
+        package_version = json.loads(
+            (ROOT / "package.json").read_text()
+        )["version"]
         project_text = (ROOT / "pyproject.toml").read_text()
-        project_version = re.search(r'^version = "([^"]+)"', project_text, re.MULTILINE).group(1)
-        readme_version = re.search(r'^\*\*Current version:\*\* ([0-9]+\.[0-9]+\.[0-9]+)',
-                                   (ROOT / "README.md").read_text(), re.MULTILINE).group(1)
-        changelog_version = re.search(r"^## ([^ ]+)", (ROOT / "CHANGELOG.md").read_text(), re.MULTILINE).group(1)
+        project_version = re.search(
+            r'^version = "([^"]+)"', project_text, re.MULTILINE
+        ).group(1)
+        readme_version = re.search(
+            r'^\*\*Current version:\*\* ([0-9]+\.[0-9]+\.[0-9]+)',
+            (ROOT / "README.md").read_text(),
+            re.MULTILINE,
+        ).group(1)
+        changelog_version = re.search(
+            r"^## ([^ ]+)",
+            (ROOT / "CHANGELOG.md").read_text(),
+            re.MULTILINE,
+        ).group(1)
+        extension_version = re.search(
+            r'^const VERSION = "([^"]+)"',
+            (ROOT / "web" / "js" / "graphArrange.js").read_text(),
+            re.MULTILINE,
+        ).group(1)
+
         self.assertEqual(package_version, project_version)
         self.assertEqual(package_version, readme_version)
         self.assertEqual(package_version, changelog_version)
-        self.assertEqual(package_version, "1.7.0")
+        self.assertEqual(package_version, extension_version)
+        self.assertEqual(package_version, "1.7.1")
 
 
 if __name__ == "__main__":
