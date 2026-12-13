@@ -5,7 +5,7 @@ A ComfyUI custom-node pack that adds graph-arrangement commands to the canvas.
 **Current version:** 1.7.1
 **Tested ComfyUI version:** 0.47.2
 **Tested ComfyUI frontend package:** 1.59.15
-**Minimum requirements:** ComfyUI 0.46.0; Python 3.10
+**Minimum requirements:** ComfyUI 0.46.0 or newer; Python 3.10 or newer
 
 ## Features
 
