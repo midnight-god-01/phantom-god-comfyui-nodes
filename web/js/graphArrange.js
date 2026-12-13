@@ -1,7 +1,7 @@
 import { app } from "../../scripts/app.js";
 
 const EXTENSION_NAME = "PhantomGod.AutoArrangeGraph";
-const VERSION = "1.7.0";
+const VERSION = "1.7.1";
 const MARGIN = 50;
 const FALLBACK_TITLE_HEIGHT = 30;
 
@@ -64,28 +64,78 @@ function getOutgoingNodeIds(graph) {
     return outgoing;
 }
 
+function getTopologicalNodes(nodes, outgoing) {
+    const nodeById = new Map(
+        nodes.filter(Boolean).map((node) => [node.id, node])
+    );
+    const incomingCounts = new Map(
+        [...nodeById.keys()].map((nodeId) => [nodeId, 0])
+    );
+
+    for (const [originId, targets] of outgoing) {
+        if (!nodeById.has(originId)) continue;
+        for (const targetId of targets) {
+            if (!nodeById.has(targetId)) continue;
+            incomingCounts.set(targetId, incomingCounts.get(targetId) + 1);
+        }
+    }
+
+    // Start with nodes that have no incoming links. Nodes left over after
+    // Kahn's traversal belong to cyclic components (or depend on one).
+    const queue = nodes.filter(
+        (node) => node && incomingCounts.get(node.id) === 0
+    );
+    const ordered = [];
+
+    for (let cursor = 0; cursor < queue.length; cursor += 1) {
+        const node = queue[cursor];
+        ordered.push(node);
+
+        for (const targetId of outgoing.get(node.id) ?? []) {
+            if (!incomingCounts.has(targetId)) continue;
+            const nextCount = incomingCounts.get(targetId) - 1;
+            incomingCounts.set(targetId, nextCount);
+            if (nextCount === 0) queue.push(nodeById.get(targetId));
+        }
+    }
+
+    return ordered;
+}
+
 function moveNodesToFirstUseLevel(graph, orderedNodes) {
     const outgoing = getOutgoingNodeIds(graph);
+    const topologicalNodes = getTopologicalNodes(orderedNodes, outgoing);
+    const topologicalIds = new Set(topologicalNodes.map((node) => node.id));
+    const levels = new Map(
+        topologicalNodes.map((node) => [
+            node.id,
+            Number.isFinite(node._level) && node._level > 0 ? node._level : 1,
+        ])
+    );
 
-    // Walk the topological order backwards. A node belongs immediately before
-    // its earliest downstream consumer, matching the original Auto Arrange
-    // float-right behavior while reading links through the current Map API.
-    for (let index = orderedNodes.length - 1; index >= 0; index -= 1) {
-        const node = orderedNodes[index];
-        const targets = outgoing.get(node.id) ?? [];
+    // computeExecutionOrder sorts its return value by execution priority after
+    // calculating levels. Rebuild dependency order from links before shifting
+    // upstream nodes, so a consumer is always processed before its producer.
+    // Nodes in cycles are deliberately excluded and retain their original level.
+    for (let index = topologicalNodes.length - 1; index >= 0; index -= 1) {
+        const node = topologicalNodes[index];
         let firstUseLevel = Number.POSITIVE_INFINITY;
 
-        for (const targetId of targets) {
-            const targetNode = graph.getNodeById?.(targetId);
-            const targetLevel = Number(targetNode?._level);
+        for (const targetId of outgoing.get(node.id) ?? []) {
+            if (!topologicalIds.has(targetId)) continue;
+            const targetLevel = levels.get(targetId);
             if (Number.isFinite(targetLevel)) {
                 firstUseLevel = Math.min(firstUseLevel, targetLevel - 1);
             }
         }
 
         if (Number.isFinite(firstUseLevel)) {
-            node._level = firstUseLevel;
+            levels.set(node.id, Math.max(1, firstUseLevel));
         }
+    }
+
+    for (const node of topologicalNodes) {
+        node._level = levels.get(node.id);
     }
 }
 
@@ -94,7 +144,6 @@ function arrangeFloatRight(canvas) {
     if (
         !graph ||
         typeof graph.computeExecutionOrder !== "function" ||
-        typeof graph.getNodeById !== "function" ||
         typeof graph.setDirtyCanvas !== "function"
     ) {
         console.warn(`[${EXTENSION_NAME}] The active graph does not expose the required layout APIs.`);
@@ -111,7 +160,8 @@ function arrangeFloatRight(canvas) {
         const columns = new Map();
         for (const node of orderedNodes) {
             if (!node) continue;
-            const level = typeof node._level === "number" && Number.isFinite(node._level)
+            const level = typeof node._level === "number" &&
+                Number.isFinite(node._level) && node._level > 0
                 ? node._level
                 : 1;
             if (!columns.has(level)) columns.set(level, []);
