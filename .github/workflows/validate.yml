@@ -54,7 +54,7 @@ jobs:
           assert module.NODE_CLASS_MAPPINGS == {}
           assert module.NODE_DISPLAY_NAME_MAPPINGS == {}
           assert (root / module.WEB_DIRECTORY / "graphArrange.js").is_file()
-          assert not (root / module.WEB_DIRECTORY / "prompt_adherence_enhancer_pro.js").exists()
+          assert not any("prompt_adherence_enhancer" in path.name for path in (root / module.WEB_DIRECTORY).glob("*.js"))
 
           project_text = (root / "pyproject.toml").read_text()
           project_version = re.search(r'^version = "([^"]+)"', project_text, re.MULTILINE).group(1)
