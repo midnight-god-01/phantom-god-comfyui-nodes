@@ -1,10 +1,10 @@
 [project]
 name = "phantom-god-comfyui-nodes"
-version = "1.6.4"
-description = "ComfyUI graph arrangement and architecture-aware model enhancement nodes."
+version = "1.7.0"
+description = "ComfyUI graph arrangement extension."
 readme = "README.md"
 license = { file = "LICENSE" }
-license-files = ["LICENSE", "NOTICE-PROMPT-ADHERENCE.md"]
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 classifiers = [
     "Operating System :: OS Independent",
