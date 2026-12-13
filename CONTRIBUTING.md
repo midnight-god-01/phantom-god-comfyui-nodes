@@ -2,9 +2,9 @@
 
 ## Development environment
 
-Use a ComfyUI installation that meets the minimum version in `README.md`. The enhancer uses the PyTorch installation supplied by ComfyUI; do not install a second PyTorch build into the running ComfyUI environment.
+Use Python 3.10 or newer and Node.js 26 for the full local test suite. A ComfyUI installation is not required for the automated tests. The shipped feature is a frontend extension and does not require PyTorch or additional Python packages.
 
-For isolated testing, install CPU-only PyTorch into a separate Python environment, then run:
+Run validation from the repository root:
 
 ```bash
 python -m py_compile __init__.py features/*.py
@@ -14,21 +14,18 @@ npm test
 git diff --check
 ```
 
-## Adding a feature
+## Extending the pack
 
-- Add one public node module under `features/` and export `NODE_CLASS_MAPPINGS` plus `NODE_DISPLAY_NAME_MAPPINGS`.
-- Prefix private helper modules with an underscore so the automatic feature registry skips them.
 - Keep frontend extensions under `web/js/`; ComfyUI loads this directory through `WEB_DIRECTORY`.
-- Add backend and frontend regression tests for all supported UI modes.
-- Keep the node's declared inputs and outputs documented, including whether a value is a socket or a widget.
-- Update `README.md`, `CHANGELOG.md`, `package.json`, and `pyproject.toml` together when changing the package version.
+- Use ComfyUI's documented extension hooks instead of patching global application or graph objects.
+- Resolve the active graph from the canvas passed to the relevant extension hook. Do not cache a workflow graph globally; users can switch between workflows and subgraphs.
+- Add frontend regression tests for normal graphs, branched graphs, disconnected nodes, and malformed or cyclic graphs where relevant.
+- Keep Python workflow-node modules under `features/`. Export `NODE_CLASS_MAPPINGS` and, when needed, `NODE_DISPLAY_NAME_MAPPINGS`. Private helper modules must start with an underscore.
+- Keep the README feature list, compatibility notes, tests, and changelog aligned with the shipped code.
+- Update `README.md`, `CHANGELOG.md`, `package.json`, `pyproject.toml`, and the frontend extension version together when changing the package version.
 
-## Prompt Adherence Enhancer Pro
-
-The enhancer must retain exactly one `MODEL` input and one `MODEL` output. Its detection UI must work in both Classic LiteGraph and Nodes 2.0. Detection should use the connected diffusion model's native structure, not guessed checkpoint names or LoRA filenames.
-
-Model-adapter changes should include synthetic tests for supported and unsupported architectures, correct text-path selection, method restoration after errors, and unchanged MODEL pass-through on unsupported models. Synthetic tests do not replace visual testing with real checkpoints. Any real-checkpoint verification should state the checkpoint, ComfyUI version, and whether the test ran on GPU.
+The frontend contract is checked against ComfyUI frontend package 1.59.15, shipped with ComfyUI 0.47.2. Changes to ComfyUI APIs should be checked against both the minimum supported frontend and the tested frontend version.
 
 ## Pull requests
 
-Keep changes focused, preserve existing features, and describe tests and known limitations in the pull-request description. Do not add model weights, private checkpoints, generated caches, or environment-specific configuration to the repository.
+Keep changes focused, preserve existing behavior unless the change explicitly replaces it, and describe the tests run and known limitations in the pull-request description. Do not add model weights, private checkpoints, generated caches, or environment-specific configuration to the repository.
