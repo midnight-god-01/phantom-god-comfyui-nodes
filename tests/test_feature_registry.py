@@ -17,7 +17,7 @@ class FeatureRegistryTests(unittest.TestCase):
     def test_auto_arrange_extension_is_present(self):
         self.assertTrue((ROOT / "web/js/graphArrange.js").is_file())
 
-    def test_prompt_adherence_enhancer_files_are_absent(self):
+    def test_removed_enhancer_files_are_absent(self):
         removed_paths = (
             "features/prompt_adherence_enhancer_pro.py",
             "features/_paa_architecture_adapters.py",
