@@ -153,6 +153,56 @@ test("float-right preserves the zero execution level created for earliest downst
     assert.equal(firstUse._level, 1);
     assert.ok(upstream.pos[0] < firstUse.pos[0], "level zero must remain a separate upstream column");
 });
+test("float-right propagates first-use levels in dependency order, not priority order", () => {
+    const extension = loadExtension();
+    const input = makeNode(1, "Input", 1, 160, 80, 0, 1);
+    const upstream = makeNode(2, "Upstream", 2, 160, 80, 1, 1);
+    const otherInput = makeNode(3, "OtherInput", 1, 160, 80, 0, 1);
+    const branchOne = makeNode(4, "BranchOne", 2, 160, 80, 1, 1);
+    const branchTwo = makeNode(5, "BranchTwo", 3, 160, 80, 1, 1);
+    const merge = makeNode(6, "Merge", 4, 160, 80, 2, 1);
+    const sink = makeNode(7, "SaveImage", 5, 160, 80, 1, 0);
+
+    // Deliberately priority-sorted rather than topologically sorted, matching
+    // computeExecutionOrder's final execution-priority sort.
+    const nodes = [sink, merge, upstream, branchTwo, branchOne, input, otherInput];
+    const graph = makeGraph(nodes, [
+        { origin_id: 1, target_id: 2 },
+        { origin_id: 2, target_id: 6 },
+        { origin_id: 3, target_id: 4 },
+        { origin_id: 4, target_id: 5 },
+        { origin_id: 5, target_id: 6 },
+        { origin_id: 6, target_id: 7 },
+    ]);
+    const [, floatRight] = extension.getCanvasMenuItems({ graph });
+
+    floatRight.callback();
+
+    assert.equal(upstream._level, 3, "the upstream node should move toward its later first use");
+    assert.equal(input._level, 2, "the level change should propagate back to the upstream input");
+    assert.ok(input.pos[0] < upstream.pos[0]);
+    assert.ok(upstream.pos[0] < merge.pos[0]);
+});
+
+test("float-right leaves cyclic components at non-negative fallback levels", () => {
+    const extension = loadExtension();
+    const sourceNode = makeNode(1, "Source", 1, 160, 80, 0, 1);
+    const cycleA = makeNode(2, "CycleA", 2, 160, 80, 2, 1);
+    const cycleB = makeNode(3, "CycleB", 3, 160, 80, 1, 1);
+    const graph = makeGraph([sourceNode, cycleA, cycleB], [
+        { origin_id: 1, target_id: 2 },
+        { origin_id: 2, target_id: 3 },
+        { origin_id: 3, target_id: 2 },
+    ]);
+    const [, floatRight] = extension.getCanvasMenuItems({ graph });
+
+    floatRight.callback();
+
+    assert.equal(sourceNode._level, 1);
+    assert.equal(cycleA._level, 2);
+    assert.equal(cycleB._level, 3);
+    assert.ok([sourceNode, cycleA, cycleB].every((node) => node.pos[0] >= 50));
+});
 
 test("float-right safely does nothing for an empty graph", () => {
     const extension = loadExtension();
