@@ -71,6 +71,7 @@ jobs:
           assert 'includes = ["web/js"]' in project_text
           assert 'license = { file = "LICENSE" }' in project_text
           assert 'license-files = ["LICENSE"]' in project_text
+          assert "**Minimum ComfyUI frontend package:** 1.59.6" in (root / "README.md").read_text()
           assert "**Tested ComfyUI frontend package:** 1.59.15" in (root / "README.md").read_text()
           assert comfy_minimum == ">=0.46.0"
           assert readme_comfy_minimum == "0.46.0 or newer"
