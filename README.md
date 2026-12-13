@@ -4,6 +4,7 @@ A ComfyUI custom-node pack that adds graph-arrangement commands to the canvas.
 
 **Current version:** 1.7.1
 **Tested ComfyUI version:** 0.47.2
+**Minimum ComfyUI frontend package:** 1.59.6
 **Tested ComfyUI frontend package:** 1.59.15
 **Minimum requirements:** ComfyUI 0.46.0 or newer; Python 3.10 or newer
 
@@ -45,7 +46,7 @@ Restart the ComfyUI server after updating, then hard-refresh the browser interfa
 
 ## Compatibility
 
-The package requires ComfyUI 0.46.0 or newer and Python 3.10 or newer. The canvas-menu extension hook, graph execution-order API, node positioning method, and canvas redraw method were checked against ComfyUI frontend package 1.59.15, which is pinned by ComfyUI 0.47.2.
+The package requires ComfyUI 0.46.0 or newer and Python 3.10 or newer. The canvas-menu extension hook, graph execution-order API, node positioning method, and canvas redraw method were checked against frontend package 1.59.6 (the package pinned by ComfyUI 0.46.0) and frontend package 1.59.15 (the package pinned by ComfyUI 0.47.2).
 
 The extension uses the active canvas graph supplied to ComfyUI's `getCanvasMenuItems` hook. It does not cache a graph globally or use the deprecated `ComfyApp.graph` getter, so the commands operate on the currently active workflow or subgraph.
 
