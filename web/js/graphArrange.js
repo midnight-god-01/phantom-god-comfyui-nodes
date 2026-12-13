@@ -109,7 +109,7 @@ function moveNodesToFirstUseLevel(graph, orderedNodes) {
     const levels = new Map(
         topologicalNodes.map((node) => [
             node.id,
-            Number.isFinite(node._level) && node._level > 0 ? node._level : 1,
+            Number.isFinite(node._level) ? node._level : 1,
         ])
     );
 
@@ -130,7 +130,7 @@ function moveNodesToFirstUseLevel(graph, orderedNodes) {
         }
 
         if (Number.isFinite(firstUseLevel)) {
-            levels.set(node.id, Math.max(1, firstUseLevel));
+            levels.set(node.id, Math.max(0, firstUseLevel));
         }
     }
 
@@ -160,8 +160,7 @@ function arrangeFloatRight(canvas) {
         const columns = new Map();
         for (const node of orderedNodes) {
             if (!node) continue;
-            const level = typeof node._level === "number" &&
-                Number.isFinite(node._level) && node._level > 0
+            const level = typeof node._level === "number" && Number.isFinite(node._level)
                 ? node._level
                 : 1;
             if (!columns.has(level)) columns.set(level, []);
