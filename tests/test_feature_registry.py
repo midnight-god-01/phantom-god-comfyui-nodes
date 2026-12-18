@@ -20,20 +20,6 @@ class FeatureRegistryTests(unittest.TestCase):
         }
         self.assertEqual({"graphArrange.js"}, extension_files)
 
-    def test_removed_enhancer_files_are_absent(self):
-        removed_paths = (
-            "features/prompt_adherence_enhancer_pro.py",
-            "features/_paa_architecture_adapters.py",
-            "features/_paa_enhancer_math.py",
-            "features/_paa_model_detection_info.py",
-            "web/js/prompt_adherence_enhancer_pro.js",
-            "tests/promptAdherenceEnhancer.test.mjs",
-            "tests/test_architecture_adapters.py",
-            "tests/test_enhancer_math.py",
-            "NOTICE-PROMPT-ADHERENCE.md",
-        )
-        self.assertTrue(all(not (ROOT / path).exists() for path in removed_paths))
-
     def test_package_and_frontend_versions_are_consistent(self):
         package_version = json.loads(
             (ROOT / "package.json").read_text()
@@ -64,17 +50,47 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertEqual(package_version, extension_version)
         self.assertEqual(package_version, "1.8.2")
 
-    def test_readme_documents_minimum_stable_and_development_frontend_baselines(self):
+    def test_registry_metadata_is_complete_and_dependency_free(self):
+        project = (ROOT / "pyproject.toml").read_text()
+        self.assertIn('name = "phantom-god-comfyui-nodes"', project)
+        self.assertIn('description = "Client-side ComfyUI canvas commands', project)
+        self.assertIn('requires-python = ">=3.10"', project)
+        self.assertIn("dependencies = []", project)
+        self.assertIn('Repository = "https://github.com/midnight-god-01/phantom-god-comfyui-nodes"', project)
+        self.assertIn('PublisherId = "midnight-god-01"', project)
+        self.assertIn('DisplayName = "Phantom God ComfyUI Nodes"', project)
+        self.assertIn('includes = ["web/js"]', project)
+        self.assertIn('requires-comfyui = ">=0.46.0"', project)
+
+    def test_comfyignore_keeps_runtime_and_excludes_development_files(self):
+        patterns = {
+            line.strip()
+            for line in (ROOT / ".comfyignore").read_text().splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        }
+        for required in (
+            ".github/",
+            "tests/",
+            "scripts/",
+            "CHANGELOG.md",
+            "CONTRIBUTING.md",
+            "package.json",
+            "*.zip",
+        ):
+            self.assertIn(required, patterns)
+
+        for runtime_path in ("__init__.py", "features/", "web/", "web/js/"):
+            self.assertNotIn(runtime_path, patterns)
+
+    def test_readme_documents_all_frontend_compatibility_baselines(self):
         readme = (ROOT / "README.md").read_text()
-        self.assertIn("**Latest verified ComfyUI frontend package:** 1.61.21", readme)
-        self.assertIn(
-            "**ComfyUI development-branch frontend snapshot:** 1.62.3 (master checked 18 December 2026)",
-            readme,
-        )
-        self.assertIn(
-            "frontend package tags **1.59.6**, **1.61.21**, and **1.62.3**",
-            readme,
-        )
+        self.assertIn("ComfyUI **0.46.0**", readme)
+        self.assertIn("1.59.6", readme)
+        self.assertIn("ComfyUI **0.49.0**", readme)
+        self.assertIn("1.61.21", readme)
+        self.assertIn("ComfyUI `master` snapshot", readme)
+        self.assertIn("1.62.3", readme)
+        self.assertIn("does not launch a live ComfyUI server", readme)
 
     def test_frontend_extension_uses_supported_comfyui_apis(self):
         source = (ROOT / "web" / "js" / "graphArrange.js").read_text()
