@@ -1,0 +1,70 @@
+name: Bug report
+description: Report a reproducible problem with a Phantom God canvas command.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the README troubleshooting steps first. Do not include private workflows, API keys, or model files.
+  - type: input
+    id: comfyui-version
+    attributes:
+      label: ComfyUI version
+      description: Include the release, commit, or build identifier.
+      placeholder: "0.49.0"
+    validations:
+      required: true
+  - type: input
+    id: frontend-version
+    attributes:
+      label: ComfyUI frontend package version
+      description: Find this in ComfyUI's installed package metadata.
+      placeholder: "1.61.21"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and browser
+      placeholder: "Windows 11, Chrome"
+    validations:
+      required: true
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: Installation method
+      options:
+        - Git clone
+        - Comfy Registry / ComfyUI Manager
+        - Manual ZIP
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Provide a minimal workflow and exact steps.
+      placeholder: |
+        1. Open a workflow with...
+        2. Right-click an empty canvas area.
+        3. Select Arrange (float right).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Browser console or ComfyUI logs
+      description: Paste relevant errors. Remove personal paths and secrets.
+      render: text
