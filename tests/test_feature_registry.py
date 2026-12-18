@@ -62,8 +62,28 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertEqual(package_version, readme_version)
         self.assertEqual(package_version, changelog_version)
         self.assertEqual(package_version, extension_version)
-        self.assertEqual(package_version, "1.8.0")
+        self.assertEqual(package_version, "1.8.1")
 
+
+    def test_frontend_extension_uses_supported_comfyui_apis(self):
+        source = (ROOT / "web" / "js" / "graphArrange.js").read_text()
+        for supported_api in (
+            "getCanvasMenuItems(canvas)",
+            "canvas?.graph",
+            "links.values()",
+            "computeExecutionOrder(false, true)",
+            "node.setPos(",
+            "graph.setDirtyCanvas(true, true)",
+        ):
+            self.assertIn(supported_api, source)
+
+        for removed_api in (
+            "app.graph",
+            "getCanvasMenuOptions",
+            "LGraphCanvas.prototype",
+            "graph.links[",
+        ):
+            self.assertNotIn(removed_api, source)
 
 if __name__ == "__main__":
     unittest.main()
