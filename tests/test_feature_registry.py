@@ -64,7 +64,6 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertEqual(package_version, extension_version)
         self.assertEqual(package_version, "1.8.1")
 
-
     def test_frontend_extension_uses_supported_comfyui_apis(self):
         source = (ROOT / "web" / "js" / "graphArrange.js").read_text()
         for supported_api in (
@@ -84,6 +83,7 @@ class FeatureRegistryTests(unittest.TestCase):
             "graph.links[",
         ):
             self.assertNotIn(removed_api, source)
+
 
 if __name__ == "__main__":
     unittest.main()
