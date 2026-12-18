@@ -85,11 +85,11 @@ class FeatureRegistryTests(unittest.TestCase):
 
     def test_readme_documents_all_frontend_compatibility_baselines(self):
         readme = (ROOT / "README.md").read_text()
-        self.assertIn("ComfyUI **0.46.0**", readme)
+        self.assertIn("| ComfyUI 0.46.0 | 1.59.6 |", readme)
         self.assertIn("1.59.6", readme)
-        self.assertIn("ComfyUI **0.49.0**", readme)
+        self.assertIn("| ComfyUI 0.49.0 | 1.61.21 |", readme)
         self.assertIn("1.61.21", readme)
-        self.assertIn("ComfyUI `master` snapshot", readme)
+        self.assertIn("| ComfyUI `master` snapshot | 1.62.3 |", readme)
         self.assertIn("1.62.3", readme)
         self.assertIn("does not launch a live ComfyUI server", readme)
 
