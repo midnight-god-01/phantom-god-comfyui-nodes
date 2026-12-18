@@ -52,6 +52,16 @@ class PackageVerifierTests(unittest.TestCase):
 
             self.assertTrue(any("Development files unexpectedly packaged" in error for error in errors))
 
+    def test_rejects_secrets_and_model_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            files = self._valid_files()
+            files[".env.production"] = "TOKEN=not-a-real-token\\n"
+            files["models/checkpoint.safetensors"] = "model data\\n"
+            archive = self._make_archive(Path(directory), files)
+            errors, _, _ = inspect_archive(archive)
+
+            self.assertTrue(any("Development files unexpectedly packaged" in error for error in errors))
+
     def test_rejects_version_mismatches(self):
         with tempfile.TemporaryDirectory() as directory:
             files = self._valid_files()
