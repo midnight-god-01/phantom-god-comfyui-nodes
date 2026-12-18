@@ -62,7 +62,19 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertEqual(package_version, readme_version)
         self.assertEqual(package_version, changelog_version)
         self.assertEqual(package_version, extension_version)
-        self.assertEqual(package_version, "1.8.1")
+        self.assertEqual(package_version, "1.8.2")
+
+    def test_readme_documents_minimum_stable_and_development_frontend_baselines(self):
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn("**Latest verified ComfyUI frontend package:** 1.61.21", readme)
+        self.assertIn(
+            "**ComfyUI development-branch frontend snapshot:** 1.62.3 (master checked 18 December 2026)",
+            readme,
+        )
+        self.assertIn(
+            "frontend package tags **1.59.6**, **1.61.21**, and **1.62.3**",
+            readme,
+        )
 
     def test_frontend_extension_uses_supported_comfyui_apis(self):
         source = (ROOT / "web" / "js" / "graphArrange.js").read_text()
