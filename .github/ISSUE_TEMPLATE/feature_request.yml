@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement to the canvas arrangement tools.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: Describe the workflow friction or limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Explain what the command should do.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example workflow
+      description: Add a minimal example or describe the graph shape where this would help.
