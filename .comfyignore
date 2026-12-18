@@ -1,0 +1,15 @@
+# Development-only content; these files are not needed at ComfyUI runtime.
+.github/
+tests/
+scripts/
+CHANGELOG.md
+CONTRIBUTING.md
+PUBLISHING.md
+SECURITY.md
+SUPPORT.md
+CODE_OF_CONDUCT.md
+.editorconfig
+.gitattributes
+.gitignore
+.comfyignore
+package.json

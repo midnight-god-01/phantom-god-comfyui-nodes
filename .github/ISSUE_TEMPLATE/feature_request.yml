@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an improvement to the canvas arrangement extension.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to achieve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior you would like.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: textarea
+    id: examples
+    attributes:
+      label: Example workflow or screenshots
+      description: Remove private or sensitive information before attaching files.
+    validations:
+      required: false

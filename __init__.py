@@ -9,7 +9,7 @@ if NODE_CLASS_MAPPINGS:
         )
     )
 else:
-    print("[Phantom God] No workflow nodes registered; frontend extensions loaded.")
+    print("[Phantom God] No workflow nodes registered; frontend extension assets exposed.")
 
 # ComfyUI serves every JavaScript extension in this directory.
 WEB_DIRECTORY = "./web/js"

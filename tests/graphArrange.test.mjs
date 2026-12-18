@@ -229,3 +229,43 @@ test("float-right safely does nothing for an empty graph", () => {
     assert.doesNotThrow(() => floatRight.callback());
     assert.equal(graph.dirtyCalls.length, 0, "an empty graph should not need a redraw");
 });
+
+
+test("both commands safely no-op when the canvas has no active graph", () => {
+    const extension = loadExtension();
+    const items = extension.getCanvasMenuItems({});
+
+    assert.doesNotThrow(() => items[0].callback());
+    assert.doesNotThrow(() => items[1].callback());
+});
+
+test("float-right ignores malformed links and handles multiple links between the same nodes", () => {
+    const extension = loadExtension();
+    const sourceNode = makeNode(1, "Source", 1, 180, 100, 0, 2);
+    const targetNode = makeNode(2, "SaveImage", 2, 140, 90, 2, 0);
+    const graph = makeGraph([sourceNode, targetNode], [
+        { origin_id: null, target_id: 2 },
+        { origin_id: 1, target_id: null },
+        { origin_id: 1, target_id: 2 },
+        { origin_id: 1, target_id: 2 },
+    ]);
+    const [, floatRight] = extension.getCanvasMenuItems({ graph });
+
+    assert.doesNotThrow(() => floatRight.callback());
+    assert.ok(sourceNode.pos[0] < targetNode.pos[0]);
+    assert.deepEqual(Array.from(graph.dirtyCalls[0]), [true, true]);
+});
+
+test("float-right safely no-ops when required graph APIs are unavailable", () => {
+    const extension = loadExtension();
+    const node = makeNode(1, "Node", 1, 180, 100);
+    const graph = {
+        computeExecutionOrder() {
+            return [node];
+        },
+    };
+    const [, floatRight] = extension.getCanvasMenuItems({ graph });
+
+    assert.doesNotThrow(() => floatRight.callback());
+    assert.deepEqual(node.pos, [0, 0]);
+});

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: ComfyUI documentation
+    url: https://docs.comfy.org/
+    about: Check official ComfyUI installation, usage, and custom-node documentation.
