@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.2 — 2026-12-18
+
+- Extend the compatibility audit to the ComfyUI `master` development snapshot, which pins frontend package 1.62.3 as checked on 18 December 2026.
+- Verify the canvas-menu hook, active canvas graph, Map-based links, execution-order calculation, node positioning, canvas redraw, and native graph arrangement APIs against frontend tag 1.62.3.
+- Keep the minimum ComfyUI 0.46.0 and latest stable ComfyUI 0.49.0 support baselines unchanged.
+- Update README, contributor guidance, CI metadata assertions, tests, and package version metadata to 1.8.2.
+
 ## 1.8.1 — 2026-12-18
 
 - Recheck against the latest stable ComfyUI release, v0.49.0, and its exact bundled frontend package 1.61.21.
