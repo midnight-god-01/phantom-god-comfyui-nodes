@@ -11,6 +11,18 @@ package.json
 .gitignore
 .comfyignore
 
+# Local credentials, certificates, and model artifacts
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+*.ckpt
+*.safetensors
+*.pt
+*.pth
+*.bin
+
 # Generated archives, build output, and local environments
 *.zip
 *.log
