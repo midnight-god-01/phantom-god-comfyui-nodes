@@ -74,6 +74,7 @@ class FeatureRegistryTests(unittest.TestCase):
             "scripts/",
             "CHANGELOG.md",
             "CONTRIBUTING.md",
+            "SECURITY.md",
             "package.json",
             "*.zip",
         ):
