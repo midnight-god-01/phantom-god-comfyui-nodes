@@ -2,9 +2,9 @@
 
 A ComfyUI custom-node pack that adds graph-arrangement commands to the canvas.
 
-**Current version:** 1.8.0  
-**Latest verified ComfyUI release:** 0.49.0 (15 December 2026)  
-**Latest verified ComfyUI frontend package:** 1.61.21  
+**Current version:** 1.8.0
+**Latest verified ComfyUI release:** 0.49.0 (15 December 2026)
+**Latest verified ComfyUI frontend package:** 1.61.21
 **Minimum requirements:** ComfyUI 0.46.0 or newer; Python 3.10 or newer
 
 ## Features
