@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.3 — 2026-12-18
+
+- Clarify that this package is a frontend-only canvas extension and does not add executable workflow nodes.
+- Add a Comfy Registry packaging ignore list and CI validation of the actual node archive.
+- Add a scheduled upstream API compatibility audit for the minimum, latest stable, and development frontend baselines.
+- Add release and manual Registry publishing workflows, contributor templates, support guidance, and security reporting guidance.
+- Extract only the matching version's changelog entry for Registry updates, and prevent release tags from publishing commits outside main.
+- Harden automatic feature registration against malformed mappings and duplicate node identifiers.
+- Synchronize project, frontend, README, and changelog metadata at 1.8.3.
+
 ## 1.8.2 — 2026-12-18
 
 - Extend the compatibility audit to the ComfyUI `master` development snapshot, which pins frontend package 1.62.3 as checked on 18 December 2026.

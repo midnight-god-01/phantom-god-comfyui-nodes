@@ -1,31 +1,73 @@
 # Contributing
 
+Thank you for helping improve Phantom God ComfyUI Nodes. Keep changes focused and preserve the existing canvas behavior unless a change explicitly replaces it.
+
+## Project scope
+
+This is currently a **frontend-only ComfyUI extension**. It adds canvas context-menu commands and does not register executable workflow nodes. Do not add Python, PyTorch, npm, or model dependencies unless a new feature genuinely requires them.
+
 ## Development environment
 
-Use Python 3.10 or newer and Node.js 26 for the full local test suite. A ComfyUI installation is not required for the automated tests. The shipped feature is a frontend extension and does not require PyTorch or additional Python packages.
+- Python 3.10 or newer
+- Node.js 26
+- Git
+- A ComfyUI installation is optional for automated tests
 
-Run validation from the repository root:
+Run the full local test suite from the repository root:
 
 ```bash
-python -m py_compile __init__.py features/*.py
+python -m py_compile __init__.py features/*.py scripts/*.py
 python -m unittest discover -s tests -p 'test_*.py' -v
 npm run check:js
 npm test
 git diff --check
 ```
 
-## Extending the pack
+For Registry validation and packaging:
 
-- Keep frontend extensions under `web/js/`; ComfyUI loads this directory through `WEB_DIRECTORY`.
-- Use ComfyUI's documented extension hooks instead of patching global application or graph objects.
-- Resolve the active graph from the canvas passed to the relevant extension hook. Do not cache a workflow graph globally; users can switch between workflows and subgraphs.
-- Add frontend regression tests for normal graphs, branched graphs, disconnected nodes, and malformed or cyclic graphs where relevant.
-- Keep Python workflow-node modules under `features/`. Export `NODE_CLASS_MAPPINGS` and, when needed, `NODE_DISPLAY_NAME_MAPPINGS`. Private helper modules must start with an underscore.
-- Keep the README feature list, compatibility notes, tests, and changelog aligned with the shipped code.
-- Update `README.md`, `CHANGELOG.md`, `package.json`, `pyproject.toml`, and the frontend extension version together when changing the package version.
+```bash
+python -m pip install comfy-cli ruff
+comfy node validate
+comfy node pack
+python scripts/extract_release_notes.py > release-notes.md
+```
 
-The frontend contract is checked against the minimum bundled frontend package 1.59.6 (ComfyUI 0.46.0), the latest stable bundled frontend package 1.61.21 (ComfyUI 0.49.0), and the ComfyUI `master` development snapshot 1.62.3 (checked 18 December 2026). When changing ComfyUI integration, verify the exact API against the minimum, latest stable, and current development frontend tags. Treat the development branch as a moving target and record the date of the check. Do not describe source/API verification as a live runtime test.
+The package archive should contain runtime files only. The root `.comfyignore` file excludes tests and maintainer-only files from the Comfy Registry archive.
+
+## Frontend guidelines
+
+- Keep shipped JavaScript under `web/js/`; ComfyUI serves this directory through `WEB_DIRECTORY`.
+- Use the official extension hooks. Do not monkey-patch ComfyUI prototypes or cache a workflow graph globally.
+- Resolve the graph from the active canvas passed to the hook. This matters when users switch workflows or enter subgraphs.
+- Use public graph and node APIs. Avoid deprecated application graph getters and legacy numeric indexing of graph links.
+- Preserve native ComfyUI behavior where possible. The float-left command delegates to the native `graph.arrange()` method.
+- Add regression tests for ordinary graphs, branching graphs, multiple links, empty graphs, malformed inputs, and cycles when changing arrangement logic.
+
+The frontend API contract is checked against frontend package 1.59.6 (ComfyUI 0.46.0 minimum), 1.61.21 (ComfyUI 0.49.0 stable), and 1.62.3 (ComfyUI development snapshot checked 18 December 2026). The scheduled upstream audit also checks the current stable and development pins. Treat development branches as moving targets and record snapshot dates in documentation.
+
+## Python guidelines
+
+Future backend node modules belong in `features/`. Each module should export `NODE_CLASS_MAPPINGS` and, when needed, `NODE_DISPLAY_NAME_MAPPINGS`. Private helper modules should start with an underscore. Duplicate node IDs and malformed mappings must fail clearly rather than silently overwrite entries.
+
+## Versioning
+
+Use semantic versioning. When changing the package version, update all of the following together:
+
+- `pyproject.toml`
+- `package.json`
+- `web/js/graphArrange.js`
+- `README.md`
+- `CHANGELOG.md`
+
+Add user-visible changes to the top of `CHANGELOG.md`. Registry versions are immutable; run `comfy node validate` and `comfy node pack` before publishing.
 
 ## Pull requests
 
-Keep changes focused, preserve existing behavior unless the change explicitly replaces it, and describe the tests run and known limitations in the pull-request description. Do not add model weights, private checkpoints, generated caches, or environment-specific configuration to the repository.
+Include:
+
+- A clear description of the change and its user impact.
+- The ComfyUI and frontend API baselines inspected, where relevant.
+- Tests run and any known limitations.
+- A changelog entry for user-visible changes.
+
+Do not commit model weights, private checkpoints, API keys, user workflows, generated caches, or environment-specific configuration.

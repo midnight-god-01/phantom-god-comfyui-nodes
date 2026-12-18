@@ -1,37 +1,58 @@
 # Phantom God ComfyUI Nodes
 
-A ComfyUI custom-node pack that adds graph-arrangement commands to the canvas.
+[![Validation](https://github.com/midnight-god-01/phantom-god-comfyui-nodes/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/midnight-god-01/phantom-god-comfyui-nodes/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Current version:** 1.8.2
-**Latest verified ComfyUI release:** 0.49.0 (15 December 2026)
-**Latest verified ComfyUI frontend package:** 1.61.21
-**ComfyUI development-branch frontend snapshot:** 1.62.3 (master checked 18 December 2026)
-**Minimum requirements:** ComfyUI 0.46.0 or newer; Python 3.10 or newer
+A lightweight **frontend-only ComfyUI extension** that adds two graph-arrangement commands to the canvas context menu.
+
+> This package does not add executable workflow nodes. It extends the ComfyUI canvas UI and currently has no Python, PyTorch, npm, or model-file dependencies.
+
+| Project baseline | Version |
+| --- | --- |
+| Phantom God ComfyUI Nodes | **1.8.3** |
+| Latest verified stable ComfyUI | 0.49.0 |
+| Stable frontend package | 1.61.21 |
+| Development frontend snapshot | 1.62.3 (`master`, checked 18 December 2026) |
+| Minimum supported ComfyUI | 0.46.0 |
+| Minimum Python | 3.10 |
 
 ## Features
 
-### Auto Arrange Graph
+Right-click an empty area of the graph canvas to access:
 
-Adds two commands to the graph canvas context menu:
+| Command | Behavior |
+| --- | --- |
+| **Arrange (float left)** | Uses ComfyUI's native graph arrangement. |
+| **Arrange (float right)** | Places nodes by dependency level, right-aligns nodes within each column, and moves upstream nodes toward their earliest downstream use. Save Image and Preview Image nodes are prioritized within their columns. |
 
-- **Arrange (float left)** delegates to ComfyUI's native graph arrangement.
-- **Arrange (float right)** arranges nodes by execution order, right-aligns nodes within columns, and moves upstream nodes toward their earliest downstream use. Save Image and Preview Image nodes are prioritized within each column.
-
-To access the commands, right-click an empty area of the graph canvas. These are canvas actions, not workflow nodes.
+The commands operate on the active canvas graph, including an open subgraph. They do not modify node definitions or workflow execution behavior.
 
 ## Installation
 
+### Git installation
+
 1. Close ComfyUI.
-2. Open a terminal in the ComfyUI `custom_nodes` directory.
+2. Open a terminal in `ComfyUI/custom_nodes`.
 3. Clone this repository:
 
+   ```bash
+   git clone https://github.com/midnight-god-01/phantom-god-comfyui-nodes.git
+   ```
+
+4. Start ComfyUI.
+5. Right-click an empty area of the canvas. The two **Arrange** commands should be available in the context menu.
+
+No dependency installation command is required.
+
+### ComfyUI Registry
+
+The project includes Comfy Registry metadata in `pyproject.toml`. After a version has been published to the Registry, it can be installed with:
+
 ```bash
-git clone https://github.com/midnight-god-01/phantom-god-comfyui-nodes.git
+comfy node install phantom-god-comfyui-nodes
 ```
 
-4. Start ComfyUI again and refresh the browser interface.
-
-No separate pip or npm installation is required for normal ComfyUI use.
+Until a Registry version is available to users, use the Git installation method above.
 
 ## Updating
 
@@ -42,71 +63,138 @@ cd phantom-god-comfyui-nodes
 git pull
 ```
 
-Restart the ComfyUI server after updating, then hard-refresh the browser interface with **Ctrl + Shift + R** so the frontend extension reloads.
+Restart ComfyUI and hard-refresh the browser interface (usually **Ctrl + Shift + R**) so the frontend extension reloads.
+
+## Uninstalling
+
+1. Close ComfyUI.
+2. Remove the `ComfyUI/custom_nodes/phantom-god-comfyui-nodes` directory.
+3. Start ComfyUI again.
+
+The package does not install separate Python dependencies or download model files.
 
 ## Compatibility
 
-The latest stable release audited for this update is ComfyUI **0.49.0**, released on 15 December 2026. Its requirements pin `comfyui-frontend-package==1.61.21`. The declared minimum, ComfyUI **0.46.0**, pins frontend package `1.59.6`. The ComfyUI `master` development branch currently pins frontend package `1.62.3` (snapshot checked on 18 December 2026); this is a moving development baseline, not a stable ComfyUI release.
+The extension's frontend API contract has been source-checked against the minimum, current stable, and development frontend baselines:
 
-The frontend contract was checked against the exact frontend package tags **1.59.6**, **1.61.21**, and **1.62.3**. All three expose the official `getCanvasMenuItems(canvas)` extension hook, the active `canvas.graph`, Map-based `graph.links` with `origin_id` and `target_id` link endpoints, `computeExecutionOrder(false, true)`, `node.setPos(x, y)`, and `graph.setDirtyCanvas(true, true)`. The native `graph.arrange()` method is also present at all three baselines.
+| ComfyUI baseline | Frontend package | Role |
+| --- | --- | --- |
+| 0.46.0 | 1.59.6 | Minimum supported release |
+| 0.49.0 | 1.61.21 | Latest stable release verified on 18 December 2026 |
+| `master` | 1.62.3 | Development snapshot verified on 18 December 2026 |
 
-The package minimum remains ComfyUI 0.46.0 and Python 3.10; it has not been raised because the frontend APIs used by this extension are present at that minimum. The stable compatibility audit uses the exact ComfyUI 0.49.0 requirements and frontend tag 1.61.21. The additional development audit uses the exact frontend tag 1.62.3 pinned by ComfyUI `master` at the date shown above. CI runs the package's automated regression tests and checks these documented baselines, but does not launch a live ComfyUI server or fetch moving upstream branches on every run.
+The audit checks the official `getCanvasMenuItems(canvas)` hook, active canvas graph, Map-based graph links and endpoints, execution-order calculation, native arrangement, node positioning, and canvas redraw APIs.
 
-The extension uses the active graph supplied by ComfyUI's `getCanvasMenuItems` hook. It does not cache a workflow graph globally or use the deprecated `ComfyApp.graph` getter, so commands operate on the currently active workflow or subgraph.
+The development branch changes independently of stable releases. A scheduled upstream compatibility workflow checks the current minimum, latest stable release, and development branch. It verifies source/API compatibility; it does not launch a live ComfyUI server.
 
 ## Troubleshooting
 
-- **The arrange commands are not visible:** Right-click an empty area of the graph canvas rather than a node.
-- **The browser extension does not load:** Confirm the repository is located at `ComfyUI/custom_nodes/phantom-god-comfyui-nodes`, restart the ComfyUI server, and hard-refresh the browser.
-- **The package fails during startup:** Check the ComfyUI terminal for Python import errors and confirm the installed ComfyUI version meets the minimum requirement.
+**The menu commands do not appear**
+
+- Confirm the folder is named `phantom-god-comfyui-nodes` and is inside `ComfyUI/custom_nodes`.
+- Restart the ComfyUI server.
+- Hard-refresh the browser.
+- Check the ComfyUI terminal and browser developer console for extension-loading errors.
+
+**The commands appear but do not arrange the graph**
+
+- Try the command on a standard workflow before reporting a problem.
+- Include a minimal workflow that reproduces the issue, if possible.
+- Include the ComfyUI version, frontend package version, operating system, browser, and relevant console output.
+- Remove private paths, tokens, and other sensitive information from logs before sharing them.
 
 ## Development
 
-Repository layout:
+### Requirements
+
+- Python 3.10 or newer
+- Node.js 26 for the JavaScript test suite
+- A Git checkout
+- A ComfyUI installation is optional for unit tests
+
+The shipped extension has no runtime dependencies beyond ComfyUI itself. The repository intentionally does not include a `requirements.txt` or `install.py`.
+
+### Local checks
+
+Run from the repository root:
+
+```bash
+python -m py_compile __init__.py features/*.py scripts/*.py
+python -m unittest discover -s tests -p 'test_*.py' -v
+npm run check:js
+npm test
+```
+
+For Registry metadata and package validation, install the Comfy CLI and Ruff:
+
+```bash
+python -m pip install comfy-cli ruff
+comfy node validate
+comfy node pack
+```
+
+To check the latest upstream frontend API contract manually:
+
+```bash
+python scripts/check_upstream_compat.py
+```
+
+GitHub Actions runs the unit tests, JavaScript checks, Comfy Registry validation, and package-content verification. A separate scheduled workflow checks upstream ComfyUI compatibility.
+
+## Versioning and publishing
+
+Versions use semantic versioning. Keep the version synchronized in:
+
+- `pyproject.toml`
+- `package.json`
+- `web/js/graphArrange.js`
+- `README.md`
+- `CHANGELOG.md`
+
+See [PUBLISHING.md](PUBLISHING.md) for the release checklist and manual Registry publishing workflow. Registry versions are immutable, so validate the package before publishing.
+
+## Project layout
 
 ```text
 .
 ├── .github/
-│   ├── dependabot.yml
-│   └── workflows/
-│       └── validate.yml
-├── features/
-│   └── __init__.py
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.yml
+│   │   ├── config.yml
+│   │   └── feature_request.yml
+│   ├── workflows/
+│   │   ├── publish-registry.yml
+│   │   ├── release.yml
+│   │   ├── upstream-compatibility.yml
+│   │   └── validate.yml
+│   └── PULL_REQUEST_TEMPLATE.md
+├── features/                       # Future Python workflow-node modules
+├── scripts/
+│   ├── check_upstream_compat.py    # Live upstream frontend API audit
+│   └── extract_release_notes.py    # Current Registry release notes
 ├── tests/
 │   ├── graphArrange.test.mjs
 │   ├── test_feature_registry.py
-│   └── test_registration.py
-├── web/
-│   └── js/
-│       └── graphArrange.js
-├── .editorconfig
-├── .gitattributes
-├── .gitignore
+│   ├── test_registration.py
+│   ├── test_release_notes.py
+│   └── test_upstream_compat.py
+├── web/js/graphArrange.js          # ComfyUI frontend extension
+├── .comfyignore                    # Registry archive exclusions
 ├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
 ├── CONTRIBUTING.md
 ├── LICENSE
+├── PUBLISHING.md
 ├── README.md
+├── SECURITY.md
+├── SUPPORT.md
 ├── __init__.py
 ├── package.json
 └── pyproject.toml
 ```
 
-The `features` package automatically discovers future Python node modules that do not start with an underscore. This pack currently registers no workflow nodes; it provides frontend canvas actions only. `WEB_DIRECTORY` remains the ComfyUI frontend loader entry point.
+## Attribution and license
 
-Run validation commands from the repository root:
+The Auto Arrange Graph implementation is adapted from [pythongosssss/ComfyUI-Custom-Scripts](https://github.com/pythongosssss/ComfyUI-Custom-Scripts/blob/609f3afaa74b2f88ef9ce8d939626065e3247469/web/js/graphArrange.js). The upstream MIT copyright attribution is retained in [LICENSE](LICENSE).
 
-```bash
-python -m py_compile __init__.py features/*.py
-python -m unittest discover -s tests -p 'test_*.py' -v
-npm run check:js
-npm test
-git diff --check
-```
-
-GitHub Actions checks Python 3.10, 3.12, and 3.13, plus the frontend extension using Node.js 26.
-
-## Attribution and licensing
-
-The Auto Arrange Graph implementation is adapted from the graph-arrangement feature in [pythongosssss/ComfyUI-Custom-Scripts](https://github.com/pythongosssss/ComfyUI-Custom-Scripts/blob/609f3afaa74b2f88ef9ce8d939626065e3247469/web/js/graphArrange.js), Copyright (c) 2023 pythongosssss. The upstream project's MIT copyright attribution is retained in `LICENSE`.
-
-The original Phantom God project code is Copyright (c) 2026 midnight-god-01. The project is distributed under the MIT License; see `LICENSE` for details.
+The original Phantom God project code is Copyright (c) 2026 midnight-god-01. This project is distributed under the MIT License.

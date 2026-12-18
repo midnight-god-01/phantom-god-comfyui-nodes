@@ -1,0 +1,91 @@
+name: Bug report
+description: Report a reproducible issue with the Phantom God canvas extension.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check that ComfyUI and Phantom God ComfyUI Nodes are up to date first.
+        Do not include API keys, access tokens, private workflow data, or sensitive paths.
+  - type: input
+    id: package-version
+    attributes:
+      label: Phantom God ComfyUI Nodes version
+      description: For example, 1.8.3.
+      placeholder: 1.8.3
+    validations:
+      required: true
+  - type: input
+    id: comfyui-version
+    attributes:
+      label: ComfyUI version
+      placeholder: 0.49.0
+    validations:
+      required: true
+  - type: input
+    id: frontend-version
+    attributes:
+      label: ComfyUI frontend package version
+      placeholder: 1.61.21
+    validations:
+      required: false
+  - type: dropdown
+    id: operating-system
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 133
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Give a minimal, numbered sequence.
+      placeholder: |
+        1. Open a workflow...
+        2. Right-click an empty canvas area...
+        3. Select Arrange (float right)...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Remove tokens, private paths, and other sensitive information before posting.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I tested with the latest version available to me.
+          required: true
+        - label: I removed sensitive information from logs and attachments.
+          required: true

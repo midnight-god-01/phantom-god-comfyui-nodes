@@ -1,0 +1,132 @@
+name: GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Validate and create GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Ensure the tagged commit is already on main
+        run: |
+          git fetch origin main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+
+      - name: Run package tests
+        run: |
+          python -m py_compile __init__.py features/*.py scripts/*.py
+          python -m unittest discover -s tests -p 'test_*.py' -v
+          npm run check:js
+          npm test
+
+      - name: Verify tag and package versions
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          tag = os.environ["RELEASE_TAG"]
+          if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+              raise SystemExit(f"Invalid release tag: {tag}")
+
+          version = tag[1:]
+          project = Path("pyproject.toml").read_text()
+          project_version = re.search(r'^version = "([^"]+)"', project, re.MULTILINE).group(1)
+          package_version = json.loads(Path("package.json").read_text())["version"]
+          readme_version = re.search(
+              r'^\| Phantom God ComfyUI Nodes \| \*\*([0-9]+\.[0-9]+\.[0-9]+)\*\* \|',
+              Path("README.md").read_text(),
+              re.MULTILINE,
+          ).group(1)
+          extension_version = re.search(
+              r'^const VERSION = "([^"]+)"',
+              Path("web/js/graphArrange.js").read_text(),
+              re.MULTILINE,
+          ).group(1)
+          changelog_version = re.search(
+              r'^## ([^ ]+)',
+              Path("CHANGELOG.md").read_text(),
+              re.MULTILINE,
+          ).group(1)
+
+          versions = {
+              "pyproject.toml": project_version,
+              "package.json": package_version,
+              "README.md": readme_version,
+              "graphArrange.js": extension_version,
+              "CHANGELOG.md": changelog_version,
+          }
+          mismatches = {name: value for name, value in versions.items() if value != version}
+          if mismatches:
+              raise SystemExit(f"Release tag {tag} does not match package metadata: {mismatches}")
+          print(f"All package metadata matches {tag}.")
+          PY
+
+      - name: Install Comfy Registry validation tools
+        run: python -m pip install --disable-pip-version-check comfy-cli ruff
+
+      - name: Validate Registry metadata and security checks
+        run: comfy node validate
+
+      - name: Build Registry package
+        run: comfy node pack
+
+      - name: Verify Registry package
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          archive = Path("node.zip")
+          assert archive.is_file(), "comfy node pack did not create node.zip"
+          with ZipFile(archive) as package:
+              names = {name.lstrip("./") for name in package.namelist() if not name.endswith("/")}
+
+          required = {
+              "README.md",
+              "LICENSE",
+              "pyproject.toml",
+              "__init__.py",
+              "features/__init__.py",
+              "web/js/graphArrange.js",
+          }
+          missing = sorted(required - names)
+          assert not missing, f"Missing runtime files: {missing}"
+          forbidden = ("tests/", "scripts/", ".github/")
+          leaked = sorted(name for name in names if name.startswith(forbidden))
+          assert not leaked, f"Development-only files found in node.zip: {leaked}"
+          for excluded in (".comfyignore", "CONTRIBUTING.md", "PUBLISHING.md", "CHANGELOG.md", "package.json"):
+              assert excluded not in names, f"Unexpected development file in Registry archive: {excluded}"
+          print(f"Validated {len(names)} files in {archive}.")
+          PY
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" --verify-tag --generate-notes node.zip

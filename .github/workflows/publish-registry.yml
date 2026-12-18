@@ -1,0 +1,90 @@
+name: Publish to Comfy Registry
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_publish:
+        description: "Choose PUBLISH only after reviewing the version and package archive."
+        required: true
+        type: choice
+        options:
+          - CANCEL
+          - PUBLISH
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Validate and manually publish Registry version
+    if: github.ref == 'refs/heads/main' && inputs.confirm_publish == 'PUBLISH'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+
+      - name: Run package tests
+        run: |
+          python -m py_compile __init__.py features/*.py scripts/*.py
+          python -m unittest discover -s tests -p 'test_*.py' -v
+          npm run check:js
+          npm test
+
+      - name: Install Comfy Registry tools
+        run: python -m pip install --disable-pip-version-check comfy-cli ruff
+
+      - name: Validate Registry metadata and security checks
+        run: comfy node validate
+
+      - name: Build Registry package
+        run: comfy node pack
+
+      - name: Verify Registry archive
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          archive = Path("node.zip")
+          assert archive.is_file(), "comfy node pack did not create node.zip"
+          with ZipFile(archive) as package:
+              names = {name.lstrip("./") for name in package.namelist() if not name.endswith("/")}
+
+          required = {
+              "README.md",
+              "LICENSE",
+              "pyproject.toml",
+              "__init__.py",
+              "features/__init__.py",
+              "web/js/graphArrange.js",
+          }
+          missing = sorted(required - names)
+          assert not missing, f"Missing runtime files: {missing}"
+          forbidden = ("tests/", "scripts/", ".github/")
+          leaked = sorted(name for name in names if name.startswith(forbidden))
+          assert not leaked, f"Development-only files found in node.zip: {leaked}"
+          for excluded in (".comfyignore", "CONTRIBUTING.md", "PUBLISHING.md", "CHANGELOG.md", "package.json"):
+              assert excluded not in names, f"Unexpected development file in Registry archive: {excluded}"
+          PY
+
+      - name: Publish immutable Registry version
+        env:
+          REGISTRY_ACCESS_TOKEN: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$REGISTRY_ACCESS_TOKEN" ]; then
+            echo "::error::Add the Comfy Registry API key as the REGISTRY_ACCESS_TOKEN repository secret."
+            exit 1
+          fi
+          python scripts/extract_release_notes.py > release-notes.md
+          comfy node publish --token "$REGISTRY_ACCESS_TOKEN" --changelog-file release-notes.md

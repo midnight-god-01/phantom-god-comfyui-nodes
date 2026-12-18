@@ -4,16 +4,21 @@ on:
   push:
   pull_request:
 
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.12", "3.13"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -32,7 +37,7 @@ jobs:
 
       - name: Check package metadata, Python compilation, and feature registry
         run: |
-          python -m py_compile __init__.py features/*.py
+          python -m py_compile __init__.py features/*.py scripts/*.py
           python - <<'PY'
           from pathlib import Path
           import importlib.util
@@ -59,12 +64,11 @@ jobs:
           project_text = (root / "pyproject.toml").read_text()
           project_version = re.search(r'^version = "([^"]+)"', project_text, re.MULTILINE).group(1)
           package_version = json.loads((root / "package.json").read_text())["version"]
-          readme_version = re.search(r'^\*\*Current version:\*\* ([0-9]+\.[0-9]+\.[0-9]+)', (root / "README.md").read_text(), re.MULTILINE).group(1)
+          readme_version = re.search(r'^\| Phantom God ComfyUI Nodes \| \*\*([0-9]+\.[0-9]+\.[0-9]+)\*\* \|$', (root / "README.md").read_text(), re.MULTILINE).group(1)
           extension_version = re.search(r'^const VERSION = "([^"]+)"', (root / "web/js/graphArrange.js").read_text(), re.MULTILINE).group(1)
           changelog_version = re.search(r'^## ([^ ]+)', (root / "CHANGELOG.md").read_text(), re.MULTILINE).group(1)
           comfy_minimum = re.search(r'^requires-comfyui = "([^"]+)"', project_text, re.MULTILINE).group(1)
-          readme_comfy_minimum = re.search(r'\*\*Minimum requirements:\*\* ComfyUI ([^;]+);', (root / "README.md").read_text(), re.MULTILINE).group(1)
-          assert project_version == "1.8.2"
+          assert project_version == "1.8.3"
           assert project_version == package_version == readme_version == changelog_version == extension_version
           assert 'PublisherId = "midnight-god-01"' in project_text
           assert 'DisplayName = "Phantom God ComfyUI Nodes"' in project_text
@@ -72,13 +76,15 @@ jobs:
           assert 'license = { file = "LICENSE" }' in project_text
           assert 'license-files = ["LICENSE"]' in project_text
           readme_text = (root / "README.md").read_text()
-          assert "**Latest verified ComfyUI frontend package:** 1.61.21" in readme_text
-          assert "**ComfyUI development-branch frontend snapshot:** 1.62.3 (master checked 18 December 2026)" in readme_text
-          assert "latest stable release audited for this update is ComfyUI **0.49.0**" in readme_text
-          assert "frontend package `1.59.6`" in readme_text
-          assert "frontend package tags **1.59.6**, **1.61.21**, and **1.62.3**" in readme_text
+          assert "| Latest verified stable ComfyUI | 0.49.0 |" in readme_text
+          assert "| Stable frontend package | 1.61.21 |" in readme_text
+          assert "| Development frontend snapshot | 1.62.3 (`master`, checked 18 December 2026) |" in readme_text
+          assert "| 0.46.0 | 1.59.6 |" in readme_text
+          assert "| `master` | 1.62.3 |" in readme_text
+          assert "| Phantom God ComfyUI Nodes | **1.8.3** |" in readme_text
+          assert "frontend-only ComfyUI extension" in readme_text
           assert comfy_minimum == ">=0.46.0"
-          assert readme_comfy_minimum == "0.46.0 or newer"
+          assert "| Minimum supported ComfyUI | 0.46.0 |" in readme_text
           changelog_text = (root / "CHANGELOG.md").read_text()
           assert changelog_text.splitlines()[2].startswith(f"## {project_version} — ")
           PY
@@ -98,3 +104,61 @@ jobs:
           else
             git diff --check HEAD^ HEAD
           fi
+
+  registry-package:
+    name: Validate and pack Comfy Registry archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Comfy CLI and security scanner
+        run: python -m pip install --disable-pip-version-check comfy-cli ruff
+
+      - name: Validate Registry metadata and security checks
+        run: comfy node validate
+
+      - name: Build Registry package
+        run: comfy node pack
+
+      - name: Verify packaged runtime contents
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          archive = Path("node.zip")
+          assert archive.is_file(), "comfy node pack did not create node.zip"
+
+          with ZipFile(archive) as package:
+              names = {name.lstrip("./") for name in package.namelist() if not name.endswith("/")}
+
+          required = {
+              "README.md",
+              "LICENSE",
+              "pyproject.toml",
+              "__init__.py",
+              "features/__init__.py",
+              "web/js/graphArrange.js",
+          }
+          missing = sorted(required - names)
+          assert not missing, f"Registry archive is missing runtime files: {missing}"
+
+          excluded_prefixes = (".github/", "tests/", "scripts/")
+          leaked = sorted(
+              name for name in names
+              if name.startswith(excluded_prefixes)
+          )
+          assert not leaked, f"Development-only files leaked into Registry archive: {leaked}"
+
+          for excluded in (".comfyignore", "CONTRIBUTING.md", "PUBLISHING.md", "CHANGELOG.md", "package.json"):
+              assert excluded not in names, f"Unexpected development file in Registry archive: {excluded}"
+
+          print(f"Verified {len(names)} files in {archive}.")
+          PY

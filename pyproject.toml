@@ -1,12 +1,13 @@
 [project]
 name = "phantom-god-comfyui-nodes"
-version = "1.8.2"
-description = "ComfyUI graph arrangement extension."
+version = "1.8.3"
+description = "ComfyUI canvas extension for native and dependency-aware graph arrangement."
 readme = "README.md"
 license = { file = "LICENSE" }
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 classifiers = [
+    "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
     "Topic :: Multimedia :: Graphics",
 ]
