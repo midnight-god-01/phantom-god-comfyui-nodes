@@ -4,6 +4,7 @@ tests/
 scripts/
 CHANGELOG.md
 CONTRIBUTING.md
+SECURITY.md
 package.json
 .editorconfig
 .gitattributes
