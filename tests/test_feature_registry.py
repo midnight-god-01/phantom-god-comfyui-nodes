@@ -62,7 +62,7 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertEqual(package_version, readme_version)
         self.assertEqual(package_version, changelog_version)
         self.assertEqual(package_version, extension_version)
-        self.assertEqual(package_version, "1.7.1")
+        self.assertEqual(package_version, "1.8.0")
 
 
 if __name__ == "__main__":
