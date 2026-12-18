@@ -1,7 +1,7 @@
 import { app } from "../../scripts/app.js";
 
 const EXTENSION_NAME = "PhantomGod.AutoArrangeGraph";
-const VERSION = "1.7.1";
+const VERSION = "1.8.0";
 const MARGIN = 50;
 const FALLBACK_TITLE_HEIGHT = 30;
 
@@ -35,7 +35,7 @@ function arrangeFloatLeft(canvas) {
     }
 
     try {
-        // Delegate to ComfyUI's native execution-order layout.
+        // Delegate to ComfyUI's native graph arrangement implementation.
         graph.arrange();
     } catch (error) {
         console.error(`[${EXTENSION_NAME}] Float-left arrangement failed.`, error);
@@ -46,8 +46,8 @@ function getOutgoingNodeIds(graph) {
     const outgoing = new Map();
     const links = graph?.links;
 
-    // Current ComfyUI stores graph links in a Map. Use its public iterator rather
-    // than the deprecated links[id] compatibility accessor or slot link mirrors.
+    // ComfyUI's current graph model stores links in a Map. Use its public
+    // iterator rather than legacy numeric indexing or slot link mirrors.
     if (!links || typeof links.values !== "function") return outgoing;
 
     for (const link of links.values()) {
@@ -80,8 +80,9 @@ function getTopologicalNodes(nodes, outgoing) {
         }
     }
 
-    // Start with nodes that have no incoming links. Nodes left over after
-    // Kahn's traversal belong to cyclic components (or depend on one).
+    // Kahn's algorithm gives a dependency order independent of ComfyUI's
+    // execution-priority sort. Nodes left over belong to cycles or depend on
+    // cycles; they are intentionally kept out of the level-shifting pass.
     const queue = nodes.filter(
         (node) => node && incomingCounts.get(node.id) === 0
     );
@@ -113,10 +114,9 @@ function moveNodesToFirstUseLevel(graph, orderedNodes) {
         ])
     );
 
-    // computeExecutionOrder sorts its return value by execution priority after
-    // calculating levels. Rebuild dependency order from links before shifting
-    // upstream nodes, so a consumer is always processed before its producer.
-    // Nodes in cycles are deliberately excluded and retain their original level.
+    // computeExecutionOrder's returned array is execution-priority sorted,
+    // not a safe dependency traversal order. Walk the link-derived topological
+    // order backwards so consumer levels are known before producer levels.
     for (let index = topologicalNodes.length - 1; index >= 0; index -= 1) {
         const node = topologicalNodes[index];
         let firstUseLevel = Number.POSITIVE_INFINITY;
@@ -151,7 +151,8 @@ function arrangeFloatRight(canvas) {
     }
 
     try {
-        // ComfyUI calculates topological execution order and writes node._level.
+        // Current ComfyUI/LiteGraph returns execution-priority order and sets
+        // each node's _level when the second argument is true.
         const orderedNodes = graph.computeExecutionOrder(false, true);
         if (!Array.isArray(orderedNodes) || orderedNodes.length === 0) return;
 
@@ -175,8 +176,7 @@ function arrangeFloatRight(canvas) {
             const column = columns.get(level);
             if (!column?.length) continue;
 
-            // Preserve the upstream ordering: image output nodes first, then
-            // nodes with fewer inputs and outputs.
+            // Keep image output nodes first, then prefer nodes with fewer links.
             column.sort((a, b) => {
                 const aIsOutput = a.type === "SaveImage" || a.type === "PreviewImage";
                 const bIsOutput = b.type === "SaveImage" || b.type === "PreviewImage";
@@ -189,6 +189,7 @@ function arrangeFloatRight(canvas) {
                 return (a.outputs?.length ?? 0) - (b.outputs?.length ?? 0);
             });
 
+            // Re-measure after ordering: widths must stay paired with nodes.
             const sizes = column.map(getNodeSize);
             const columnWidth = Math.max(100, ...sizes.map((size) => size.width));
             let y = MARGIN + titleHeight;
@@ -199,8 +200,6 @@ function arrangeFloatRight(canvas) {
                     throw new TypeError(`Node ${node.id ?? node.type ?? "unknown"} does not expose setPos().`);
                 }
 
-                // Right-align nodes within the column and retain the original
-                // increasing vertical gap used by the upstream implementation.
                 node.setPos(x + columnWidth - size.width, y);
                 y += size.height + MARGIN + titleHeight + index;
             });
