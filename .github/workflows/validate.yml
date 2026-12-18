@@ -64,7 +64,7 @@ jobs:
           changelog_version = re.search(r'^## ([^ ]+)', (root / "CHANGELOG.md").read_text(), re.MULTILINE).group(1)
           comfy_minimum = re.search(r'^requires-comfyui = "([^"]+)"', project_text, re.MULTILINE).group(1)
           readme_comfy_minimum = re.search(r'\*\*Minimum requirements:\*\* ComfyUI ([^;]+);', (root / "README.md").read_text(), re.MULTILINE).group(1)
-          assert project_version == "1.8.1"
+          assert project_version == "1.8.2"
           assert project_version == package_version == readme_version == changelog_version == extension_version
           assert 'PublisherId = "midnight-god-01"' in project_text
           assert 'DisplayName = "Phantom God ComfyUI Nodes"' in project_text
@@ -73,9 +73,10 @@ jobs:
           assert 'license-files = ["LICENSE"]' in project_text
           readme_text = (root / "README.md").read_text()
           assert "**Latest verified ComfyUI frontend package:** 1.61.21" in readme_text
+          assert "**ComfyUI development-branch frontend snapshot:** 1.62.3 (master checked 18 December 2026)" in readme_text
           assert "latest stable release audited for this update is ComfyUI **0.49.0**" in readme_text
           assert "frontend package `1.59.6`" in readme_text
-          assert "frontend package tags, **1.59.6** and **1.61.21**" in readme_text
+          assert "frontend package tags **1.59.6**, **1.61.21**, and **1.62.3**" in readme_text
           assert comfy_minimum == ">=0.46.0"
           assert readme_comfy_minimum == "0.46.0 or newer"
           changelog_text = (root / "CHANGELOG.md").read_text()
