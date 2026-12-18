@@ -28,6 +28,7 @@ EXCLUDED_FILES = {
 }
 
 EXCLUDED_PREFIXES = (".github/", "tests/", "scripts/")
+SENSITIVE_SUFFIXES = (".pem", ".key", ".p12", ".pfx", ".ckpt", ".safetensors", ".pt", ".pth", ".bin")
 
 
 def inspect_archive(archive_path: Path) -> tuple[list[str], str | None, int]:
@@ -55,7 +56,8 @@ def inspect_archive(archive_path: Path) -> tuple[list[str], str | None, int]:
                 or name.startswith(EXCLUDED_PREFIXES)
                 or "__pycache__" in PurePosixPath(name).parts
                 or "node_modules" in PurePosixPath(name).parts
-                or name.endswith((".pyc", ".log", ".zip"))
+                or name.endswith((".pyc", ".log", ".zip") + SENSITIVE_SUFFIXES)
+                or PurePosixPath(name).name.startswith(".env")
             )
             if excluded:
                 errors.append(
