@@ -94,7 +94,7 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertIn("1.61.21", readme)
         self.assertIn("| ComfyUI `master` snapshot | 1.62.3 |", readme)
         self.assertIn("1.62.3", readme)
-        self.assertIn("does not launch a live ComfyUI server", readme)
+        self.assertIn("Automated tests do not launch a live ComfyUI server", readme)
 
     def test_frontend_extension_uses_supported_comfyui_apis(self):
         source = (ROOT / "web" / "js" / "graphArrange.js").read_text()
