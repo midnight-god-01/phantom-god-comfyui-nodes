@@ -5,6 +5,8 @@
 
 A lightweight, **client-side-only ComfyUI extension** that adds graph-arrangement commands to the canvas. It does not add workflow nodes and has no extra Python runtime dependencies.
 
+**Current version:** 1.8.2
+
 ## Features
 
 Right-click an empty area of the workflow canvas to access two commands:
