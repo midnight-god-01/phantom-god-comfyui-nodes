@@ -77,6 +77,9 @@ class FeatureRegistryTests(unittest.TestCase):
             "SECURITY.md",
             "package.json",
             "*.zip",
+            ".env*",
+            "*.pem",
+            "*.safetensors",
         ):
             self.assertIn(required, patterns)
 
