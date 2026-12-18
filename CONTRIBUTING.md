@@ -1,31 +1,69 @@
 # Contributing
 
-## Development environment
+## Project scope
 
-Use Python 3.10 or newer and Node.js 26 for the full local test suite. A ComfyUI installation is not required for the automated tests. The shipped feature is a frontend extension and does not require PyTorch or additional Python packages.
+Phantom God ComfyUI Nodes is currently a client-side-only extension. It adds canvas context-menu actions and does not register workflow nodes or install Python runtime dependencies. Keep the package lightweight; do not add dependencies or installation scripts unless a feature genuinely requires them.
 
-Run validation from the repository root:
+The JavaScript extension is loaded from `web/js/` through `WEB_DIRECTORY` in the package entry point. Resolve the graph from the canvas passed to the extension hook; do not cache a workflow graph globally.
+
+## Development setup
+
+Use Python 3.10 or newer and Node.js 26 for the full local test suite. A running ComfyUI server is not required for unit tests.
+
+Run checks from the repository root:
 
 ```bash
-python -m py_compile __init__.py features/*.py
+python -m compileall -q __init__.py features tests scripts
 python -m unittest discover -s tests -p 'test_*.py' -v
 npm run check:js
 npm test
 git diff --check
 ```
 
-## Extending the pack
+To verify the same archive format used by the Comfy Registry:
 
-- Keep frontend extensions under `web/js/`; ComfyUI loads this directory through `WEB_DIRECTORY`.
-- Use ComfyUI's documented extension hooks instead of patching global application or graph objects.
-- Resolve the active graph from the canvas passed to the relevant extension hook. Do not cache a workflow graph globally; users can switch between workflows and subgraphs.
-- Add frontend regression tests for normal graphs, branched graphs, disconnected nodes, and malformed or cyclic graphs where relevant.
-- Keep Python workflow-node modules under `features/`. Export `NODE_CLASS_MAPPINGS` and, when needed, `NODE_DISPLAY_NAME_MAPPINGS`. Private helper modules must start with an underscore.
-- Keep the README feature list, compatibility notes, tests, and changelog aligned with the shipped code.
-- Update `README.md`, `CHANGELOG.md`, `package.json`, `pyproject.toml`, and the frontend extension version together when changing the package version.
+```bash
+python -m pip install comfy-cli
+comfy node pack
+python scripts/verify_package.py node.zip
+```
 
-The frontend contract is checked against the minimum bundled frontend package 1.59.6 (ComfyUI 0.46.0), the latest stable bundled frontend package 1.61.21 (ComfyUI 0.49.0), and the ComfyUI `master` development snapshot 1.62.3 (checked 18 December 2026). When changing ComfyUI integration, verify the exact API against the minimum, latest stable, and current development frontend tags. Treat the development branch as a moving target and record the date of the check. Do not describe source/API verification as a live runtime test.
+## Frontend compatibility
+
+The extension contract is audited against:
+
+- Frontend 1.59.6 — ComfyUI 0.46.0, the minimum supported baseline.
+- Frontend 1.61.21 — ComfyUI 0.49.0, the latest stable baseline audited on 18 December 2026.
+- Frontend 1.62.3 — ComfyUI `master` development snapshot audited on 18 December 2026.
+
+When changing ComfyUI integration, inspect the exact upstream source tags for all three baselines. Treat the development branch as a moving target and date every development snapshot audit. Source inspection and mocked tests are not live runtime tests; record live ComfyUI testing separately when it has actually been performed.
+
+## Coding and testing guidelines
+
+- Use official ComfyUI extension hooks rather than patching global prototypes.
+- Use the active canvas graph supplied to the extension hook.
+- Keep frontend files under `web/js/`.
+- Add regression tests for ordinary graphs, branched graphs, multiple outputs, disconnected nodes, empty graphs, and cyclic or malformed graphs where relevant.
+- Keep Python imports lightweight. Do not import ComfyUI internals in tests unless the test specifically covers an integration boundary.
+- Preserve the MIT attribution for adapted upstream code.
+- Keep README, compatibility documentation, tests, `package.json`, `pyproject.toml`, and the extension version synchronized when making a release.
+- Keep `.comfyignore` aligned with the runtime file set. The package verifier must pass after any packaging change.
 
 ## Pull requests
 
-Keep changes focused, preserve existing behavior unless the change explicitly replaces it, and describe the tests run and known limitations in the pull-request description. Do not add model weights, private checkpoints, generated caches, or environment-specific configuration to the repository.
+Keep pull requests focused. Include:
+
+1. What behavior or repository workflow changed.
+2. How the change was tested.
+3. ComfyUI and frontend versions used for any live testing.
+4. Known limitations or unverified behavior.
+
+Do not commit model weights, private checkpoints, generated archives, credentials, caches, or environment-specific configuration.
+
+## Releases and Registry publishing
+
+Use semantic versioning. Update the version in `pyproject.toml`, `package.json`, `web/js/graphArrange.js`, README, tests, and the top changelog entry together.
+
+After the release is reviewed and merged, create a GitHub Release with a tag matching the package version (for example, `v1.8.2`). The Registry publishing workflow runs only for a published, non-prerelease GitHub Release and verifies that its tag matches `pyproject.toml`.
+
+To enable Registry publishing, configure the repository Actions secret `REGISTRY_ACCESS_TOKEN` with a Comfy Registry publisher token. Publishing is not triggered by ordinary pushes or pull requests.
