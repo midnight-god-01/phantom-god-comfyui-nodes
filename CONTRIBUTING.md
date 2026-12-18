@@ -24,7 +24,7 @@ git diff --check
 - Keep the README feature list, compatibility notes, tests, and changelog aligned with the shipped code.
 - Update `README.md`, `CHANGELOG.md`, `package.json`, `pyproject.toml`, and the frontend extension version together when changing the package version.
 
-The frontend contract is checked against ComfyUI frontend package 1.59.6, shipped with ComfyUI 0.46.0, and package 1.59.15, shipped with ComfyUI 0.47.2. Changes to ComfyUI APIs should be checked against both supported endpoints.
+The frontend contract is checked against the minimum bundled frontend package 1.59.6 (ComfyUI 0.46.0) and the latest verified bundled frontend package 1.61.21 (ComfyUI 0.49.0). When changing ComfyUI integration, verify the exact API against both the minimum supported and latest stable frontend tags. Do not describe source/API verification as a live runtime test.
 
 ## Pull requests
 
