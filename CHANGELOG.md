@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.8.1 — 2026-12-18
+
+- Recheck against the latest stable ComfyUI release, v0.49.0, and its exact bundled frontend package 1.61.21.
+- Verify the extension contract against both frontend package 1.59.6 (the ComfyUI 0.46.0 minimum) and 1.61.21 (ComfyUI 0.49.0).
+- Update contributor guidance and compatibility documentation with exact supported API baselines.
+- Restore the complete historical release notes that were shortened in the first 1.8.0 update.
+- Add a regression check that guards the supported canvas-menu, active-graph, Map-link, execution-order, node-position, and canvas-redraw APIs and rejects deprecated access patterns.
+- Align Python, npm, frontend, README, and changelog versions at 1.8.1.
+
+## 1.8.0 — 2026-12-18
+
+- Update compatibility documentation after auditing the latest ComfyUI v0.49.0 release and its bundled frontend package 1.61.21.
+- Confirm the official canvas context-menu extension hook, graph execution-order method, link Map, and canvas redraw APIs against current ComfyUI frontend sources.
+- Clarify the distinction between source/API verification and a live runtime test; no ComfyUI server is launched by the package CI.
+- Harden float-right column sizing by measuring nodes after output-priority sorting, ensuring each node retains its own width and height.
+- Align README, Python package, npm package, extension, and changelog versions at 1.8.0.
+
 ## 1.7.1 — 2026-12-13
 
 - Fix float-right arrangement to use a real topological order instead of the priority-sorted execution list when moving upstream nodes.

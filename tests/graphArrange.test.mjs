@@ -204,6 +204,23 @@ test("float-right leaves cyclic components at non-negative fallback levels", () 
     assert.ok([sourceNode, cycleA, cycleB].every((node) => node.pos[0] >= 50));
 });
 
+test("float-right keeps node dimensions paired after output priority sorting", () => {
+    const extension = loadExtension();
+    const wideNormal = makeNode(1, "WideNode", 1, 320, 80, 2, 1);
+    const narrowOutput = makeNode(2, "SaveImage", 1, 120, 140, 1, 0);
+    const mediumOutput = makeNode(3, "PreviewImage", 1, 200, 100, 1, 0);
+    const graph = makeGraph([wideNormal, narrowOutput, mediumOutput]);
+    const [, floatRight] = extension.getCanvasMenuItems({ graph });
+
+    floatRight.callback();
+
+    assert.equal(narrowOutput.pos[0], 250, "the narrow SaveImage should be right-aligned");
+    assert.equal(mediumOutput.pos[0], 170, "the PreviewImage should keep its own width");
+    assert.equal(wideNormal.pos[0], 50, "the wide node should define the column's left edge");
+    assert.ok(narrowOutput.pos[1] < mediumOutput.pos[1]);
+    assert.ok(mediumOutput.pos[1] < wideNormal.pos[1]);
+});
+
 test("float-right safely does nothing for an empty graph", () => {
     const extension = loadExtension();
     const graph = makeGraph([]);
