@@ -2,10 +2,9 @@
 
 A ComfyUI custom-node pack that adds graph-arrangement commands to the canvas.
 
-**Current version:** 1.7.1
-**Tested ComfyUI version:** 0.47.2
-**Minimum ComfyUI frontend package:** 1.59.6
-**Tested ComfyUI frontend package:** 1.59.15
+**Current version:** 1.8.0  
+**Latest verified ComfyUI release:** 0.49.0 (15 December 2026)  
+**Latest verified ComfyUI frontend package:** 1.61.21  
 **Minimum requirements:** ComfyUI 0.46.0 or newer; Python 3.10 or newer
 
 ## Features
@@ -46,7 +45,9 @@ Restart the ComfyUI server after updating, then hard-refresh the browser interfa
 
 ## Compatibility
 
-The package requires ComfyUI 0.46.0 or newer and Python 3.10 or newer. The canvas-menu extension hook, graph execution-order API, node positioning method, and canvas redraw method were checked against frontend package 1.59.6 (the package pinned by ComfyUI 0.46.0) and frontend package 1.59.15 (the package pinned by ComfyUI 0.47.2).
+The latest release explicitly audited for this update is ComfyUI **0.49.0**, released on 15 December 2026. Its requirements pin `comfyui-frontend-package==1.61.21`. The official frontend's current extension types still expose `getCanvasMenuItems(canvas)`, and the graph implementation retains `computeExecutionOrder(only_onExecute, set_level?)`, `links` as a Map, and canvas dirty-state methods.
+
+The package's declared minimum remains ComfyUI 0.46.0 and Python 3.10. The existing minimum was retained rather than raised because this frontend-only extension uses APIs already present at that baseline. The latest release audit is source/API verification; the project does not claim that a live ComfyUI 0.49.0 runtime was launched in CI.
 
 The extension uses the active canvas graph supplied to ComfyUI's `getCanvasMenuItems` hook. It does not cache a graph globally or use the deprecated `ComfyApp.graph` getter, so the commands operate on the currently active workflow or subgraph.
 
@@ -99,7 +100,7 @@ npm test
 git diff --check
 ```
 
-GitHub Actions runs the Python package checks on Python 3.10, 3.12, and 3.13, and the frontend tests on Node.js 26.
+GitHub Actions checks Python 3.10, 3.12, and 3.13, plus the frontend extension using Node.js 26.
 
 ## Attribution and licensing
 
