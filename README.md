@@ -2,9 +2,10 @@
 
 A ComfyUI custom-node pack that adds graph-arrangement commands to the canvas.
 
-**Current version:** 1.8.1
+**Current version:** 1.8.2
 **Latest verified ComfyUI release:** 0.49.0 (15 December 2026)
 **Latest verified ComfyUI frontend package:** 1.61.21
+**ComfyUI development-branch frontend snapshot:** 1.62.3 (master checked 18 December 2026)
 **Minimum requirements:** ComfyUI 0.46.0 or newer; Python 3.10 or newer
 
 ## Features
@@ -45,11 +46,11 @@ Restart the ComfyUI server after updating, then hard-refresh the browser interfa
 
 ## Compatibility
 
-The latest stable release audited for this update is ComfyUI **0.49.0**, released on 15 December 2026. Its requirements pin `comfyui-frontend-package==1.61.21`. The declared minimum, ComfyUI **0.46.0**, pins frontend package `1.59.6`.
+The latest stable release audited for this update is ComfyUI **0.49.0**, released on 15 December 2026. Its requirements pin `comfyui-frontend-package==1.61.21`. The declared minimum, ComfyUI **0.46.0**, pins frontend package `1.59.6`. The ComfyUI `master` development branch currently pins frontend package `1.62.3` (snapshot checked on 18 December 2026); this is a moving development baseline, not a stable ComfyUI release.
 
-The frontend contract was checked against both exact frontend package tags, **1.59.6** and **1.61.21**. Both expose the official `getCanvasMenuItems(canvas)` extension hook, the active `canvas.graph`, Map-based `graph.links` with `origin_id` and `target_id` link endpoints, `computeExecutionOrder(false, true)`, `node.setPos(x, y)`, and `graph.setDirtyCanvas(true, true)`. The native `graph.arrange()` method is also present at both baselines.
+The frontend contract was checked against the exact frontend package tags **1.59.6**, **1.61.21**, and **1.62.3**. All three expose the official `getCanvasMenuItems(canvas)` extension hook, the active `canvas.graph`, Map-based `graph.links` with `origin_id` and `target_id` link endpoints, `computeExecutionOrder(false, true)`, `node.setPos(x, y)`, and `graph.setDirtyCanvas(true, true)`. The native `graph.arrange()` method is also present at all three baselines.
 
-The package minimum remains ComfyUI 0.46.0 and Python 3.10; it has not been raised because the frontend APIs used by this extension are present at that minimum. The 0.49.0 compatibility audit is based on the exact upstream release requirements and frontend source at tag 1.61.21. CI runs the package's automated tests but does not launch a live ComfyUI server.
+The package minimum remains ComfyUI 0.46.0 and Python 3.10; it has not been raised because the frontend APIs used by this extension are present at that minimum. The stable compatibility audit uses the exact ComfyUI 0.49.0 requirements and frontend tag 1.61.21. The additional development audit uses the exact frontend tag 1.62.3 pinned by ComfyUI `master` at the date shown above. CI runs the package's automated regression tests and checks these documented baselines, but does not launch a live ComfyUI server or fetch moving upstream branches on every run.
 
 The extension uses the active graph supplied by ComfyUI's `getCanvasMenuItems` hook. It does not cache a workflow graph globally or use the deprecated `ComfyApp.graph` getter, so commands operate on the currently active workflow or subgraph.
 
