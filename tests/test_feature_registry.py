@@ -73,7 +73,7 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertIn("| `master` | 1.62.4 |", readme)
         self.assertIn("| Development frontend snapshot | 1.63.0 (`main`, checked 28 December 2026) |", readme)
         self.assertIn("COMFYUI_SMOKE_TEST.md", readme)
-        self.assertIn("automated tests use ComfyUI-compatible node fixtures", readme)
+        self.assertIn("Automated tests use ComfyUI-compatible node fixtures", readme)
 
     def test_feature_loader_rejects_non_mapping_exports(self):
         with self.assertRaisesRegex(TypeError, "must be a mapping"):
