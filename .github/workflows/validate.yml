@@ -68,7 +68,7 @@ jobs:
           extension_version = re.search(r'^const VERSION = "([^"]+)"', (root / "web/js/graphArrange.js").read_text(), re.MULTILINE).group(1)
           changelog_version = re.search(r'^## ([^ ]+)', (root / "CHANGELOG.md").read_text(), re.MULTILINE).group(1)
           comfy_minimum = re.search(r'^requires-comfyui = "([^"]+)"', project_text, re.MULTILINE).group(1)
-          assert project_version == "1.8.3"
+          assert project_version == "1.9.0"
           assert project_version == package_version == readme_version == changelog_version == extension_version
           assert 'PublisherId = "midnight-god-01"' in project_text
           assert 'DisplayName = "Phantom God ComfyUI Nodes"' in project_text
@@ -76,12 +76,13 @@ jobs:
           assert 'license = { file = "LICENSE" }' in project_text
           assert 'license-files = ["LICENSE"]' in project_text
           readme_text = (root / "README.md").read_text()
-          assert "| Latest verified stable ComfyUI | 0.49.0 |" in readme_text
-          assert "| Stable frontend package | 1.61.21 |" in readme_text
-          assert "| Development frontend snapshot | 1.62.3 (`master`, checked 18 December 2026) |" in readme_text
+          assert "| Latest verified stable ComfyUI | 0.50.0 |" in readme_text
+          assert "| Frontend bundled with stable ComfyUI | 1.62.3 |" in readme_text
+          assert "| Latest standalone frontend release | 1.62.4 |" in readme_text
           assert "| 0.46.0 | 1.59.6 |" in readme_text
-          assert "| `master` | 1.62.3 |" in readme_text
-          assert "| Phantom God ComfyUI Nodes | **1.8.3** |" in readme_text
+          assert "| `master` | 1.62.4 |" in readme_text
+          assert "| Development frontend snapshot | 1.63.0 (`main`, checked 28 December 2026) |" in readme_text
+          assert "| Phantom God ComfyUI Nodes | **1.9.0** |" in readme_text
           assert "frontend-only ComfyUI extension" in readme_text
           assert comfy_minimum == ">=0.46.0"
           assert "| Minimum supported ComfyUI | 0.46.0 |" in readme_text
