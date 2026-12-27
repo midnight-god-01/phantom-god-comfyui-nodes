@@ -9,7 +9,7 @@ A lightweight **frontend-only ComfyUI extension** that adds graph-arrangement co
 
 | Project baseline | Version |
 | --- | --- |
-| Phantom God ComfyUI Nodes | **1.9.0** |
+| Phantom God ComfyUI Nodes | **1.9.1** |
 | Latest verified stable ComfyUI | 0.50.0 |
 | Frontend bundled with stable ComfyUI | 1.62.3 |
 | Latest standalone frontend release | 1.63.0 |
