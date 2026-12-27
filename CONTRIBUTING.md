@@ -34,6 +34,10 @@ python scripts/extract_release_notes.py > release-notes.md
 
 The package archive should contain runtime files only. The root `.comfyignore` file excludes tests and maintainer-only files from the Comfy Registry archive.
 
+## Live GUI checks
+
+Automated frontend tests use ComfyUI-compatible node fixtures; they do not launch ComfyUI or a browser. Before changing canvas hooks, sizing, or renderer-dependent behavior, run the manual checklist in `tests/COMFYUI_SMOKE_TEST.md` against Classic LiteGraph and Nodes 2.0 where both are available. Record the tested ComfyUI/frontend versions in the pull request.
+
 ## Frontend guidelines
 
 - Keep shipped JavaScript under `web/js/`; ComfyUI serves this directory through `WEB_DIRECTORY`.
