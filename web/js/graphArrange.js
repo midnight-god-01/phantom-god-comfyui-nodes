@@ -1,7 +1,7 @@
 import { app } from "../../scripts/app.js";
 
 const EXTENSION_NAME = "PhantomGod.AutoArrangeGraph";
-const VERSION = "1.9.1";
+const VERSION = "1.9.2";
 const MARGIN = 50;
 const FALLBACK_TITLE_HEIGHT = 30;
 
@@ -27,6 +27,30 @@ function getNodeTitleHeight() {
         : FALLBACK_TITLE_HEIGHT;
 }
 
+function shouldAlwaysShrinkNewNodes() {
+    const settings = app?.ui?.settings;
+    if (typeof settings?.getSettingValue !== "function") {
+        // ComfyUI's setting default is false: new widget-bearing nodes receive 60 px.
+        return false;
+    }
+
+    try {
+        return settings.getSettingValue.call(settings, "LiteGraph.Node.DefaultPadding") === true;
+    } catch (error) {
+        // A settings-store failure must not prevent an otherwise valid resize.
+        console.warn(
+            `[${EXTENSION_NAME}] Could not read "Always shrink new nodes"; using ComfyUI's default sizing.`,
+            error
+        );
+        return false;
+    }
+}
+
+function getInitialMinimumDimension(value) {
+    return typeof value === "number" && Number.isFinite(value) && value > 0
+        ? value
+        : 1;
+}
 function resizeNodeToNaturalSize(node) {
     if (
         !node ||
@@ -51,15 +75,11 @@ function resizeNodeToNaturalSize(node) {
 
         // Match ComfyUI's setInitialSize() behavior for newly added nodes:
         // add 60 px for widget values unless "Always shrink new nodes" is enabled.
-        const alwaysShrink = app?.ui?.settings?.getSettingValue?.("LiteGraph.Node.DefaultPadding") === true;
+        const alwaysShrink = shouldAlwaysShrinkNewNodes();
         const widgetPadding = node.widgets?.length && !alwaysShrink ? 60 : 0;
-        const initialMinSize = node._initialMinSize ?? { width: 1, height: 1 };
-        const minWidth = Number.isFinite(Number(initialMinSize.width))
-            ? Number(initialMinSize.width)
-            : 1;
-        const minHeight = Number.isFinite(Number(initialMinSize.height))
-            ? Number(initialMinSize.height)
-            : 1;
+        const initialMinSize = node._initialMinSize ?? {};
+        const minWidth = getInitialMinimumDimension(initialMinSize.width);
+        const minHeight = getInitialMinimumDimension(initialMinSize.height);
         const width = Math.max(minWidth, baseWidth + widgetPadding);
         const height = Math.max(minHeight, baseHeight);
 
