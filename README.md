@@ -9,7 +9,7 @@ A lightweight **frontend-only ComfyUI extension** that adds graph-arrangement co
 
 | Project baseline | Version |
 | --- | --- |
-| Phantom God ComfyUI Nodes | **1.9.1** |
+| Phantom God ComfyUI Nodes | **1.9.2** |
 | Latest verified stable ComfyUI | 0.50.0 |
 | Frontend bundled with stable ComfyUI | 1.62.3 |
 | Latest standalone frontend release | 1.63.0 |
@@ -47,7 +47,7 @@ The actions operate on the active graph, including an open subgraph. They do not
    ```
 
 4. Start ComfyUI.
-5. Right-click an empty area of the canvas. The two **Arrange** commands should be available in the context menu.
+5. Right-click an empty area of the canvas to access the two **Arrange** commands. Right-click a node to access **Restore natural size**.
 
 No dependency installation command is required.
 
@@ -150,6 +150,8 @@ python scripts/check_upstream_compat.py
 
 GitHub Actions runs the unit tests, JavaScript checks, Comfy Registry validation, and package-content verification. A separate scheduled workflow checks upstream ComfyUI compatibility.
 
+Automated tests use ComfyUI-compatible node fixtures; they do not launch ComfyUI or a browser. For live validation against Classic LiteGraph and Nodes 2.0, follow [the ComfyUI smoke-test checklist](tests/COMFYUI_SMOKE_TEST.md).
+
 ## Versioning and publishing
 
 Versions use semantic versioning. Keep the version synchronized in:
@@ -183,6 +185,8 @@ See [PUBLISHING.md](PUBLISHING.md) for the release checklist and manual Registry
 │   └── extract_release_notes.py    # Current Registry release notes
 ├── tests/
 │   ├── graphArrange.test.mjs
+│   ├── nodeNaturalSize.test.mjs
+│   ├── COMFYUI_SMOKE_TEST.md
 │   ├── test_feature_registry.py
 │   ├── test_registration.py
 │   ├── test_release_notes.py
