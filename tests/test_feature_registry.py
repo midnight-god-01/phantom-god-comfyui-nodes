@@ -62,15 +62,16 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertEqual(package_version, readme_version)
         self.assertEqual(package_version, changelog_version)
         self.assertEqual(package_version, extension_version)
-        self.assertEqual(package_version, "1.8.3")
+        self.assertEqual(package_version, "1.9.0")
 
     def test_readme_documents_minimum_stable_and_development_frontend_baselines(self):
         readme = (ROOT / "README.md").read_text()
-        self.assertIn("| Latest verified stable ComfyUI | 0.49.0 |", readme)
-        self.assertIn("| Stable frontend package | 1.61.21 |", readme)
-        self.assertIn("| Development frontend snapshot | 1.62.3 (`master`, checked 18 December 2026) |", readme)
+        self.assertIn("| Latest verified stable ComfyUI | 0.50.0 |", readme)
+        self.assertIn("| Frontend bundled with stable ComfyUI | 1.62.3 |", readme)
+        self.assertIn("| Latest standalone frontend release | 1.62.4 |", readme)
         self.assertIn("| 0.46.0 | 1.59.6 |", readme)
-        self.assertIn("| `master` | 1.62.3 |", readme)
+        self.assertIn("| `master` | 1.62.4 |", readme)
+        self.assertIn("| Development frontend snapshot | 1.63.0 (`main`, checked 28 December 2026) |", readme)
 
     def test_feature_loader_rejects_non_mapping_exports(self):
         with self.assertRaisesRegex(TypeError, "must be a mapping"):
@@ -96,6 +97,9 @@ class FeatureRegistryTests(unittest.TestCase):
         source = (ROOT / "web" / "js" / "graphArrange.js").read_text()
         for supported_api in (
             "getCanvasMenuItems(canvas)",
+            "getNodeMenuItems(node)",
+            "node.computeSize()",
+            "node.setSize([width, height])",
             "canvas?.graph",
             "links.values()",
             "computeExecutionOrder(false, true)",

@@ -22,6 +22,7 @@ TIMEOUT_SECONDS = 20
 FRONTEND_API_REQUIREMENTS = {
     "src/types/comfy.ts": (
         "getCanvasMenuItems?(canvas: LGraphCanvas)",
+        "getNodeMenuItems?(node: LGraphNode)",
     ),
     "src/lib/litegraph/src/LGraphCanvas.ts": (
         "graph: LGraph",
@@ -34,6 +35,8 @@ FRONTEND_API_REQUIREMENTS = {
     ),
     "src/lib/litegraph/src/LGraphNode.ts": (
         "setPos(x: number, y: number): void",
+        "setSize(size: Size): void",
+        "computeSize(out?: Size): Size",
     ),
     "src/lib/litegraph/src/LLink.ts": (
         "get origin_id()",

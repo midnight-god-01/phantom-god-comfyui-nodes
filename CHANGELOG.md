@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0 — 2026-12-28
+
+- Add **Restore natural size** to individual node context menus, using ComfyUI's public `computeSize()` and `setSize()` APIs.
+- Keep the operation geometry-only: text, widget values, node properties, connections, and workflow execution data are not rewritten.
+- Update documented compatibility baselines to ComfyUI 0.50.0, its bundled frontend 1.62.3, and standalone frontend 1.62.4.
+- Extend upstream API checks and regression tests for node context menus and natural-size restoration.
+- Synchronize project, frontend, README, and changelog version metadata at 1.9.0.
+
 ## 1.8.3 — 2026-12-18
 
 - Clarify that this package is a frontend-only canvas extension and does not add executable workflow nodes.

@@ -3,16 +3,17 @@
 [![Validation](https://github.com/midnight-god-01/phantom-god-comfyui-nodes/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/midnight-god-01/phantom-god-comfyui-nodes/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A lightweight **frontend-only ComfyUI extension** that adds two graph-arrangement commands to the canvas context menu.
+A lightweight **frontend-only ComfyUI extension** that adds graph-arrangement commands to the canvas and a natural-size restore action to node context menus.
 
 > This package does not add executable workflow nodes. It extends the ComfyUI canvas UI and currently has no Python, PyTorch, npm, or model-file dependencies.
 
 | Project baseline | Version |
 | --- | --- |
-| Phantom God ComfyUI Nodes | **1.8.3** |
-| Latest verified stable ComfyUI | 0.49.0 |
-| Stable frontend package | 1.61.21 |
-| Development frontend snapshot | 1.62.3 (`master`, checked 18 December 2026) |
+| Phantom God ComfyUI Nodes | **1.9.0** |
+| Latest verified stable ComfyUI | 0.50.0 |
+| Frontend bundled with stable ComfyUI | 1.62.3 |
+| Latest standalone frontend release | 1.62.4 |
+| Development frontend snapshot | 1.63.0 (`main`, checked 28 December 2026) |
 | Minimum supported ComfyUI | 0.46.0 |
 | Minimum Python | 3.10 |
 
@@ -25,7 +26,13 @@ Right-click an empty area of the graph canvas to access:
 | **Arrange (float left)** | Uses ComfyUI's native graph arrangement. |
 | **Arrange (float right)** | Places nodes by dependency level, right-aligns nodes within each column, and moves upstream nodes toward their earliest downstream use. Save Image and Preview Image nodes are prioritized within their columns. |
 
-The commands operate on the active canvas graph, including an open subgraph. They do not modify node definitions or workflow execution behavior.
+Right-click an individual node to access:
+
+| Command | Behavior |
+| --- | --- |
+| **Restore natural size** | Recalculates the node's content-sized dimensions with ComfyUI's `computeSize()` and `setSize()` APIs. Only width and height change; widget values (including text), node properties, connections, and workflow execution data are not rewritten. |
+
+The actions operate on the active graph, including an open subgraph. They do not modify node definitions or workflow execution behavior.
 
 ## Installation
 
@@ -80,10 +87,12 @@ The extension's frontend API contract has been source-checked against the minimu
 | ComfyUI baseline | Frontend package | Role |
 | --- | --- | --- |
 | 0.46.0 | 1.59.6 | Minimum supported release |
-| 0.49.0 | 1.61.21 | Latest stable release verified on 18 December 2026 |
-| `master` | 1.62.3 | Development snapshot verified on 18 December 2026 |
+| 0.50.0 | 1.62.3 | Latest stable ComfyUI release (23 December 2026) |
+| `master` | 1.62.4 | Development backend's frontend pin, checked 28 December 2026 |
 
-The audit checks the official `getCanvasMenuItems(canvas)` hook, active canvas graph, Map-based graph links and endpoints, execution-order calculation, native arrangement, node positioning, and canvas redraw APIs.
+The latest standalone frontend release is 1.62.4 (26 December 2026). The frontend `main` branch currently reports 1.63.0.
+
+The audit checks the official `getCanvasMenuItems(canvas)` and `getNodeMenuItems(node)` hooks, `computeSize()` and `setSize()`, active canvas graph, Map-based graph links and endpoints, execution-order calculation, native arrangement, node positioning, and canvas redraw APIs.
 
 The development branch changes independently of stable releases. A scheduled upstream compatibility workflow checks the current minimum, latest stable release, and development branch. It verifies source/API compatibility; it does not launch a live ComfyUI server.
 

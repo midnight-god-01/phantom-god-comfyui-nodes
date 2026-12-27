@@ -1,7 +1,7 @@
 [project]
 name = "phantom-god-comfyui-nodes"
-version = "1.8.3"
-description = "ComfyUI canvas extension for native and dependency-aware graph arrangement."
+version = "1.9.0"
+description = "ComfyUI frontend extension for graph arrangement and natural node sizing."
 readme = "README.md"
 license = { file = "LICENSE" }
 license-files = ["LICENSE"]
