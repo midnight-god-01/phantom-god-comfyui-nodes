@@ -9,7 +9,7 @@ from scripts.check_upstream_compat import (
 
 
 class UpstreamCompatibilityTests(unittest.TestCase):
-    def test_extracts_exact_frontend_package_pin(self):
+    def test_extracts_stable_comfyui_frontend_pin(self):
         requirements = """
         torch
         comfyui-frontend-package==1.62.3
@@ -17,7 +17,18 @@ class UpstreamCompatibilityTests(unittest.TestCase):
         """
         self.assertEqual(
             "1.62.3",
-            extract_frontend_package_version(requirements, "test requirements"),
+            extract_frontend_package_version(requirements, "ComfyUI v0.50.0 fixture"),
+        )
+
+    def test_extracts_development_backend_frontend_pin(self):
+        requirements = """
+        torch
+        comfyui-frontend-package==1.62.4
+        numpy>=1.24
+        """
+        self.assertEqual(
+            "1.62.4",
+            extract_frontend_package_version(requirements, "ComfyUI master fixture"),
         )
 
     def test_rejects_missing_or_ambiguous_frontend_pins(self):
@@ -66,14 +77,14 @@ class UpstreamCompatibilityTests(unittest.TestCase):
             ),
             "src/lib/litegraph/src/LLink.ts": "get origin_id() get target_id()",
         }
-        validate_frontend_sources(fragments, "1.62.4", "test baseline")
+        validate_frontend_sources(fragments, "1.63.0", "latest standalone frontend fixture")
 
     def test_reports_missing_frontend_api(self):
         fragments = {
             "src/types/comfy.ts": "no canvas hook",
         }
         with self.assertRaisesRegex(RuntimeError, "getCanvasMenuItems"):
-            validate_frontend_sources(fragments, "1.62.4", "test baseline")
+            validate_frontend_sources(fragments, "1.63.0", "latest standalone frontend fixture")
 
 
 if __name__ == "__main__":

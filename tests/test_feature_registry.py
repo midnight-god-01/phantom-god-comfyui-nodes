@@ -62,7 +62,7 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertEqual(package_version, readme_version)
         self.assertEqual(package_version, changelog_version)
         self.assertEqual(package_version, extension_version)
-        self.assertEqual(package_version, "1.9.1")
+        self.assertEqual(package_version, "1.9.2")
 
     def test_readme_documents_minimum_stable_and_development_frontend_baselines(self):
         readme = (ROOT / "README.md").read_text()
@@ -72,6 +72,8 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertIn("| 0.46.0 | 1.59.6 |", readme)
         self.assertIn("| `master` | 1.62.4 |", readme)
         self.assertIn("| Development frontend snapshot | 1.63.0 (`main`, checked 28 December 2026) |", readme)
+        self.assertIn("COMFYUI_SMOKE_TEST.md", readme)
+        self.assertIn("Automated tests use ComfyUI-compatible node fixtures", readme)
 
     def test_feature_loader_rejects_non_mapping_exports(self):
         with self.assertRaisesRegex(TypeError, "must be a mapping"):
