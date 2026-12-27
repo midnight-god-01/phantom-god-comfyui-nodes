@@ -21,7 +21,11 @@ class UpstreamCompatibilityTests(unittest.TestCase):
         )
 
     def test_extracts_development_backend_frontend_pin(self):
-        requirements = "torch\\ncomfyui-frontend-package==1.62.4\\nnumpy>=1.24"
+        requirements = """
+        torch
+        comfyui-frontend-package==1.62.4
+        numpy>=1.24
+        """
         self.assertEqual(
             "1.62.4",
             extract_frontend_package_version(requirements, "ComfyUI master fixture"),
