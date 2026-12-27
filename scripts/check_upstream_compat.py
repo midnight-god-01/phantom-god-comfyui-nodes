@@ -137,9 +137,19 @@ def get_latest_stable_comfyui_tag() -> str:
     return tag
 
 
+def get_latest_stable_frontend_tag() -> str:
+    url = f"https://api.github.com/repos/{FRONTEND_REPOSITORY}/releases/latest"
+    release = json.loads(fetch_text(url))
+    tag = release.get("tag_name")
+    if not isinstance(tag, str) or not tag:
+        raise RuntimeError("GitHub did not return a latest stable frontend release tag.")
+    return tag
+
+
 def main() -> int:
     try:
         stable_ref = get_latest_stable_comfyui_tag()
+        latest_frontend_tag = get_latest_stable_frontend_tag()
         baselines = (
             (MINIMUM_COMFYUI_REF, "minimum supported"),
             (stable_ref, "latest stable"),
@@ -159,6 +169,18 @@ def main() -> int:
                 f"PASS: ComfyUI {comfyui_ref} ({label}) "
                 f"uses compatible frontend {frontend_version}"
             )
+
+        latest_frontend_version = latest_frontend_tag.removeprefix("v")
+        if latest_frontend_version not in checked:
+            check_frontend_package(
+                latest_frontend_version,
+                f"latest standalone frontend release {latest_frontend_tag}",
+            )
+            checked.add(latest_frontend_version)
+        print(
+            f"PASS: latest standalone frontend release {latest_frontend_tag} "
+            "exposes every required API"
+        )
 
         print("All required frontend APIs were found in every checked baseline.")
         return 0
