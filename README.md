@@ -12,7 +12,7 @@ A lightweight **frontend-only ComfyUI extension** that adds graph-arrangement co
 | Phantom God ComfyUI Nodes | **1.9.0** |
 | Latest verified stable ComfyUI | 0.50.0 |
 | Frontend bundled with stable ComfyUI | 1.62.3 |
-| Latest standalone frontend release | 1.62.4 |
+| Latest standalone frontend release | 1.63.0 |
 | Development frontend snapshot | 1.63.0 (`main`, checked 28 December 2026) |
 | Minimum supported ComfyUI | 0.46.0 |
 | Minimum Python | 3.10 |
@@ -30,7 +30,7 @@ Right-click an individual node to access:
 
 | Command | Behavior |
 | --- | --- |
-| **Restore natural size** | Recalculates the node's content-sized dimensions with ComfyUI's `computeSize()` and `setSize()` APIs. Only width and height change; widget values (including text), node properties, connections, and workflow execution data are not rewritten. |
+| **Restore natural size** | Matches ComfyUI's initial node sizing with `computeSize()` and `setSize()`, including the configurable 60 px widget-value width allowance (disabled by **Always shrink new nodes**). Only width and height change; widget values (including text), node properties, connections, and workflow execution data are not rewritten. |
 
 The actions operate on the active graph, including an open subgraph. They do not modify node definitions or workflow execution behavior.
 
@@ -90,7 +90,7 @@ The extension's frontend API contract has been source-checked against the minimu
 | 0.50.0 | 1.62.3 | Latest stable ComfyUI release (23 December 2026) |
 | `master` | 1.62.4 | Development backend's frontend pin, checked 28 December 2026 |
 
-The latest standalone frontend release is 1.62.4 (26 December 2026). The frontend `main` branch currently reports 1.63.0.
+The latest standalone frontend release is 1.63.0 (21 December 2026). The frontend `main` branch currently reports 1.63.0. ComfyUI's development backend currently pins 1.62.4, so the development backend pin and latest standalone frontend release are checked independently.
 
 The audit checks the official `getCanvasMenuItems(canvas)` and `getNodeMenuItems(node)` hooks, `computeSize()` and `setSize()`, active canvas graph, Map-based graph links and endpoints, execution-order calculation, native arrangement, node positioning, and canvas redraw APIs.
 
