@@ -114,7 +114,7 @@ test("uses initial minimum dimensions and the default padding when settings are 
     const node = {
         size: [600, 400],
         widgets: [{ value: "keep this value" }],
-        _initialMinSize: { width: 420, height: 260 },
+        _initialMinSize: { width: 320, height: 260 },
         computeSize() { return [300, 180]; },
         setSize(size) { this.size = [...size]; },
         graph: { setDirtyCanvas() {} },
@@ -123,7 +123,7 @@ test("uses initial minimum dimensions and the default padding when settings are 
     const [restore] = extension.getNodeMenuItems(node);
     restore.callback();
 
-    assert.deepEqual(Array.from(node.size), [420, 260]);
+    assert.deepEqual(Array.from(node.size), [360, 260]);
     assert.equal(node.widgets[0].value, "keep this value");
 });
 
