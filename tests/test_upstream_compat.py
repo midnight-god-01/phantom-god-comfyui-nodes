@@ -1,7 +1,9 @@
 import unittest
+from unittest.mock import patch
 
 from scripts.check_upstream_compat import (
     extract_frontend_package_version,
+    get_latest_stable_frontend_tag,
     validate_frontend_sources,
 )
 
@@ -28,6 +30,24 @@ class UpstreamCompatibilityTests(unittest.TestCase):
                 "comfyui-frontend-package==1.62.4",
                 "duplicate pins",
             )
+
+    @patch(
+        "scripts.check_upstream_compat.fetch_text",
+        return_value='{"tag_name":"v1.63.0"}',
+    )
+    def test_reads_latest_standalone_frontend_release_tag(self, fetch_text):
+        self.assertEqual("v1.63.0", get_latest_stable_frontend_tag())
+        fetch_text.assert_called_once_with(
+            "https://api.github.com/repos/Comfy-Org/ComfyUI_frontend/releases/latest"
+        )
+
+    @patch(
+        "scripts.check_upstream_compat.fetch_text",
+        return_value='{"name":"missing tag"}',
+    )
+    def test_rejects_latest_frontend_release_without_tag(self, _fetch_text):
+        with self.assertRaisesRegex(RuntimeError, "latest stable frontend"):
+            get_latest_stable_frontend_tag()
 
     def test_validates_required_frontend_api_fragments(self):
         fragments = {

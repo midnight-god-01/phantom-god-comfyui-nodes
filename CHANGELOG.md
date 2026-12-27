@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.1 — 2026-12-28
+
+- Match ComfyUI's actual new-node sizing routine, including its configurable 60 px widget-value width allowance and initial minimum dimensions.
+- Respect the `LiteGraph.Node.DefaultPadding` / **Always shrink new nodes** setting when restoring natural node size.
+- Add regression coverage for both padding-setting states, initial minimum dimensions, unavailable settings access, and unchanged widget values.
+- Correct the documented latest standalone frontend release to 1.63.0 and extend the compatibility audit to check that release independently from the ComfyUI development pin.
+- Synchronize package, extension, README, and changelog versions at 1.9.1.
+
 ## 1.9.0 — 2026-12-28
 
 - Add **Restore natural size** to individual node context menus, using ComfyUI's public `computeSize()` and `setSize()` APIs.

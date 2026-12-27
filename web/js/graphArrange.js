@@ -1,7 +1,7 @@
 import { app } from "../../scripts/app.js";
 
 const EXTENSION_NAME = "PhantomGod.AutoArrangeGraph";
-const VERSION = "1.9.0";
+const VERSION = "1.9.1";
 const MARGIN = 50;
 const FALLBACK_TITLE_HEIGHT = 30;
 
@@ -41,13 +41,27 @@ function resizeNodeToNaturalSize(node) {
         // Measure the current node structure, then update its dimensions only.
         // Never write widget.value or node.properties: text and settings stay intact.
         const naturalSize = node.computeSize();
-        const width = Number(naturalSize?.[0]);
-        const height = Number(naturalSize?.[1]);
+        const baseWidth = Number(naturalSize?.[0]);
+        const baseHeight = Number(naturalSize?.[1]);
 
-        if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(height) || height <= 0) {
+        if (!Number.isFinite(baseWidth) || baseWidth <= 0 || !Number.isFinite(baseHeight) || baseHeight <= 0) {
             console.warn(`[${EXTENSION_NAME}] The selected node returned an invalid natural size.`);
             return;
         }
+
+        // Match ComfyUI's setInitialSize() behavior for newly added nodes:
+        // add 60 px for widget values unless "Always shrink new nodes" is enabled.
+        const alwaysShrink = app?.ui?.settings?.getSettingValue?.("LiteGraph.Node.DefaultPadding") === true;
+        const widgetPadding = node.widgets?.length && !alwaysShrink ? 60 : 0;
+        const initialMinSize = node._initialMinSize ?? { width: 1, height: 1 };
+        const minWidth = Number.isFinite(Number(initialMinSize.width))
+            ? Number(initialMinSize.width)
+            : 1;
+        const minHeight = Number.isFinite(Number(initialMinSize.height))
+            ? Number(initialMinSize.height)
+            : 1;
+        const width = Math.max(minWidth, baseWidth + widgetPadding);
+        const height = Math.max(minHeight, baseHeight);
 
         node.setSize([width, height]);
         node.graph?.setDirtyCanvas?.(true, true);
