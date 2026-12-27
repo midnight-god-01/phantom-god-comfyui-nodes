@@ -1,7 +1,7 @@
 import { app } from "../../scripts/app.js";
 
 const EXTENSION_NAME = "PhantomGod.AutoArrangeGraph";
-const VERSION = "1.8.3";
+const VERSION = "1.9.0";
 const MARGIN = 50;
 const FALLBACK_TITLE_HEIGHT = 30;
 
@@ -25,6 +25,35 @@ function getNodeTitleHeight() {
     return Number.isFinite(titleHeight) && titleHeight > 0
         ? titleHeight
         : FALLBACK_TITLE_HEIGHT;
+}
+
+function resizeNodeToNaturalSize(node) {
+    if (
+        !node ||
+        typeof node.computeSize !== "function" ||
+        typeof node.setSize !== "function"
+    ) {
+        console.warn(`[${EXTENSION_NAME}] The selected node does not expose the required sizing APIs.`);
+        return;
+    }
+
+    try {
+        // Measure the current node structure, then update its dimensions only.
+        // Never write widget.value or node.properties: text and settings stay intact.
+        const naturalSize = node.computeSize();
+        const width = Number(naturalSize?.[0]);
+        const height = Number(naturalSize?.[1]);
+
+        if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(height) || height <= 0) {
+            console.warn(`[${EXTENSION_NAME}] The selected node returned an invalid natural size.`);
+            return;
+        }
+
+        node.setSize([width, height]);
+        node.graph?.setDirtyCanvas?.(true, true);
+    } catch (error) {
+        console.error(`[${EXTENSION_NAME}] Restoring natural node size failed.`, error);
+    }
 }
 
 function arrangeFloatLeft(canvas) {
@@ -229,6 +258,16 @@ app.registerExtension({
             },
         ];
     },
+
+    // Official ComfyUI hook for per-node context-menu actions.
+    getNodeMenuItems(node) {
+        return [
+            {
+                content: "Restore natural size",
+                callback: () => resizeNodeToNaturalSize(node),
+            },
+        ];
+    },
 });
 
-console.info(`[Phantom God] Auto Arrange Graph extension loaded (v${VERSION}).`);
+console.info(`[Phantom God] ComfyUI canvas extension loaded (v${VERSION}).`);
