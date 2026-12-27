@@ -62,13 +62,13 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertEqual(package_version, readme_version)
         self.assertEqual(package_version, changelog_version)
         self.assertEqual(package_version, extension_version)
-        self.assertEqual(package_version, "1.9.0")
+        self.assertEqual(package_version, "1.9.1")
 
     def test_readme_documents_minimum_stable_and_development_frontend_baselines(self):
         readme = (ROOT / "README.md").read_text()
         self.assertIn("| Latest verified stable ComfyUI | 0.50.0 |", readme)
         self.assertIn("| Frontend bundled with stable ComfyUI | 1.62.3 |", readme)
-        self.assertIn("| Latest standalone frontend release | 1.62.4 |", readme)
+        self.assertIn("| Latest standalone frontend release | 1.63.0 |", readme)
         self.assertIn("| 0.46.0 | 1.59.6 |", readme)
         self.assertIn("| `master` | 1.62.4 |", readme)
         self.assertIn("| Development frontend snapshot | 1.63.0 (`main`, checked 28 December 2026) |", readme)
@@ -100,6 +100,8 @@ class FeatureRegistryTests(unittest.TestCase):
             "getNodeMenuItems(node)",
             "node.computeSize()",
             "node.setSize([width, height])",
+            '"LiteGraph.Node.DefaultPadding"',
+            "const widgetPadding = node.widgets?.length && !alwaysShrink ? 60 : 0",
             "canvas?.graph",
             "links.values()",
             "computeExecutionOrder(false, true)",
