@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.2 — 2026-12-28
+
+- Prevent a failing ComfyUI settings getter from aborting natural-size restoration; use the documented default for the **Always shrink new nodes** setting when settings cannot be read.
+- Preserve the settings-store receiver when reading the widget-padding preference.
+- Reject non-numeric, non-finite, zero, and negative initial minimum dimensions instead of allowing invalid node geometry.
+- Expand regression tests for settings-store exceptions, strict minimum dimensions, and preserved Classic LiteGraph / Nodes 2.0-shaped widget state.
+- Add a documented live ComfyUI smoke-test checklist for both renderers and clarify that automated tests do not launch a live GUI.
+- Correct the README project tree and installation instructions, and clarify stable frontend pins versus the latest standalone frontend.
+- Synchronize project, npm, frontend, README, and changelog metadata at 1.9.2.
+
 ## 1.9.1 — 2026-12-28
 
 - Match ComfyUI's actual new-node sizing routine, including its configurable 60 px widget-value width allowance and initial minimum dimensions.
