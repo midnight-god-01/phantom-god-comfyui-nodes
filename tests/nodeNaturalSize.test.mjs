@@ -6,7 +6,7 @@ import test from "node:test";
 const source = await readFile(new URL("../web/js/graphArrange.js", import.meta.url), "utf8");
 const entryImport = /^import\s+\{\s*app\s*\}\s+from\s+["']\.\.\/\.\.\/scripts\/app\.js["'];?\s*/m;
 
-function loadExtension({ defaultPadding = false, exposeSettings = true } = {}) {
+function loadExtension({ defaultPadding = false, exposeSettings = true, settingsError = null } = {}) {
     const script = source.replace(entryImport, "");
     assert.notEqual(script, source, "expected to find and replace the ComfyUI app import");
 
@@ -17,14 +17,15 @@ function loadExtension({ defaultPadding = false, exposeSettings = true } = {}) {
         },
     };
     if (exposeSettings) {
-        app.ui = {
-            settings: {
-                getSettingValue(name) {
-                    assert.equal(name, "LiteGraph.Node.DefaultPadding");
-                    return defaultPadding;
-                },
+        const settings = {
+            getSettingValue(name) {
+                assert.equal(this, settings, "settings getter must retain its receiver");
+                assert.equal(name, "LiteGraph.Node.DefaultPadding");
+                if (settingsError) throw settingsError;
+                return defaultPadding;
             },
         };
+        app.ui = { settings };
     }
     const context = {
         app,
@@ -109,7 +110,7 @@ test("matches ComfyUI's initial widget padding setting", () => {
     }
 });
 
-test("uses initial minimum dimensions and the default padding when settings are unavailable", () => {
+test("uses default padding and valid initial minimum dimensions when settings are unavailable", () => {
     const extension = loadExtension({ exposeSettings: false });
     const node = {
         size: [600, 400],
@@ -127,6 +128,87 @@ test("uses initial minimum dimensions and the default padding when settings are 
     assert.equal(node.widgets[0].value, "keep this value");
 });
 
+test("continues resizing when the settings getter throws", () => {
+    const extension = loadExtension({ settingsError: new Error("settings store unavailable") });
+    const node = {
+        size: [600, 400],
+        widgets: [{ value: "unchanged prompt" }],
+        computeSize() { return [300, 180]; },
+        setSize(size) { this.size = [...size]; },
+        graph: { setDirtyCanvas() {} },
+    };
+
+    const [restore] = extension.getNodeMenuItems(node);
+    assert.doesNotThrow(() => restore.callback());
+    assert.deepEqual(Array.from(node.size), [360, 180]);
+    assert.equal(node.widgets[0].value, "unchanged prompt");
+});
+
+test("ignores invalid initial minimum dimensions instead of allowing zero-size nodes", () => {
+    const extension = loadExtension();
+    const node = {
+        size: [600, 400],
+        _initialMinSize: { width: null, height: -5 },
+        computeSize() { return [300, 180]; },
+        setSize(size) { this.size = [...size]; },
+        graph: { setDirtyCanvas() {} },
+    };
+
+    const [restore] = extension.getNodeMenuItems(node);
+    restore.callback();
+    assert.deepEqual(Array.from(node.size), [300, 180]);
+});
+
+test("preserves widget data for Classic LiteGraph and Nodes 2.0-shaped nodes", () => {
+    const cases = [
+        {
+            renderer: "Classic LiteGraph",
+            widgets: [
+                { name: "positive", value: "Line one\\nLine two: keep this exact prompt." },
+                { name: "negative", value: "do not rewrite" },
+                { name: "steps", value: 32 },
+            ],
+            widgets_values: ["Line one\\nLine two: keep this exact prompt.", "do not rewrite", 32],
+            domWidget: null,
+        },
+        {
+            renderer: "Nodes 2.0",
+            widgets: [
+                { name: "positive", value: "Nodes 2.0 prompt\\nwith multiple lines" },
+                { name: "preview", value: undefined },
+            ],
+            widgets_values: ["Nodes 2.0 prompt\\nwith multiple lines", 0.5],
+            domWidget: { element: { nodeName: "DIV" }, value: "read-only DOM widget" },
+        },
+    ];
+
+    for (const scenario of cases) {
+        const extension = loadExtension();
+        const widgets = scenario.widgets;
+        const widgetValues = widgets.map((widget) => widget.value);
+        const serializedValues = [...scenario.widgets_values];
+        const domWidget = scenario.domWidget;
+        const node = {
+            size: [700, 500],
+            widgets,
+            widgets_values: serializedValues,
+            domWidget,
+            properties: { keep: scenario.renderer },
+            computeSize() { return [280, 190]; },
+            setSize(size) { this.size = [...size]; },
+            graph: { setDirtyCanvas() {} },
+        };
+
+        const [restore] = extension.getNodeMenuItems(node);
+        restore.callback();
+
+        assert.deepEqual(Array.from(node.size), [340, 190], scenario.renderer);
+        assert.deepEqual(widgets.map((widget) => widget.value), widgetValues, scenario.renderer);
+        assert.deepEqual(node.widgets_values, serializedValues, scenario.renderer);
+        assert.equal(node.domWidget, domWidget, scenario.renderer);
+        assert.deepEqual(node.properties, { keep: scenario.renderer }, scenario.renderer);
+    }
+});
 test("does not resize or redraw when computeSize returns invalid dimensions", () => {
     const extension = loadExtension();
     const node = {
