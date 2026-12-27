@@ -1,8 +1,9 @@
 """Audit the ComfyUI frontend APIs used by this extension.
 
 Checks the minimum supported ComfyUI release, the latest stable ComfyUI
-release, and the frontend package currently pinned by ComfyUI master.
-This is a source/API check, not a live ComfyUI runtime test.
+release, the frontend package currently pinned by ComfyUI master, and the
+latest standalone frontend release. This is a source/API check, not a live
+ComfyUI runtime test.
 """
 
 from __future__ import annotations
