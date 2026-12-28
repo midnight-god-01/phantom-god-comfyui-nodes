@@ -1,7 +1,7 @@
 import { app } from "../../scripts/app.js";
 
 const EXTENSION_NAME = "PhantomGod.AutoArrangeGraph";
-const VERSION = "1.9.2";
+const VERSION = "1.10.0";
 const MARGIN = 50;
 const FALLBACK_TITLE_HEIGHT = 30;
 
@@ -58,7 +58,7 @@ function resizeNodeToNaturalSize(node) {
         typeof node.setSize !== "function"
     ) {
         console.warn(`[${EXTENSION_NAME}] The selected node does not expose the required sizing APIs.`);
-        return;
+        return false;
     }
 
     try {
@@ -70,7 +70,7 @@ function resizeNodeToNaturalSize(node) {
 
         if (!Number.isFinite(baseWidth) || baseWidth <= 0 || !Number.isFinite(baseHeight) || baseHeight <= 0) {
             console.warn(`[${EXTENSION_NAME}] The selected node returned an invalid natural size.`);
-            return;
+            return false;
         }
 
         // Match ComfyUI's setInitialSize() behavior for newly added nodes:
@@ -84,12 +84,56 @@ function resizeNodeToNaturalSize(node) {
         const height = Math.max(minHeight, baseHeight);
 
         node.setSize([width, height]);
-        node.graph?.setDirtyCanvas?.(true, true);
+        return true;
     } catch (error) {
         console.error(`[${EXTENSION_NAME}] Restoring natural node size failed.`, error);
+        return false;
     }
 }
 
+function getSelectedNodesForRestore(canvas, fallbackNode) {
+    // Current ComfyUI exposes selectedItems; Classic LiteGraph versions expose
+    // selected_nodes. Filter out groups, reroutes and unrelated canvas items.
+    const selectedItems = canvas?.selectedItems;
+    if (selectedItems && typeof selectedItems[Symbol.iterator] === "function") {
+        const selectedNodes = [...selectedItems].filter((item) =>
+            item && typeof item.computeSize === "function" &&
+            typeof item.setSize === "function"
+        );
+        return selectedNodes.length > 1 ? selectedNodes : [fallbackNode];
+    }
+
+    const selectedNodes = canvas?.selected_nodes;
+    if (selectedNodes && typeof selectedNodes === "object") {
+        const nodes = Object.values(selectedNodes).filter((item) =>
+            item && typeof item.computeSize === "function" &&
+            typeof item.setSize === "function"
+        );
+        return nodes.length > 1 ? nodes : [fallbackNode];
+    }
+
+    return [fallbackNode];
+}
+
+function restoreNaturalSizeForSelection(canvas, node) {
+    const nodes = getSelectedNodesForRestore(canvas, node);
+    const resizedGraphs = new Set();
+
+    for (const selectedNode of nodes) {
+        if (resizeNodeToNaturalSize(selectedNode) && selectedNode.graph) {
+            resizedGraphs.add(selectedNode.graph);
+        }
+    }
+
+    // Redraw each affected graph once, after every selected node is resized.
+    if (resizedGraphs.size === 0) {
+        node?.graph?.setDirtyCanvas?.(true, true);
+    } else {
+        for (const graph of resizedGraphs) {
+            graph.setDirtyCanvas?.(true, true);
+        }
+    }
+}
 function arrangeFloatLeft(canvas) {
     const graph = getActiveGraph(canvas);
     if (!graph || typeof graph.arrange !== "function") {
@@ -298,7 +342,7 @@ app.registerExtension({
         return [
             {
                 content: "Restore natural size",
-                callback: () => resizeNodeToNaturalSize(node),
+                callback: () => restoreNaturalSizeForSelection(app?.canvas, node),
             },
         ];
     },
