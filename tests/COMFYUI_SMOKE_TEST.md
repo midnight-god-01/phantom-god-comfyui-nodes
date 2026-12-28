@@ -8,7 +8,7 @@ Record the ComfyUI version, bundled frontend version, browser, operating system,
 
 Run the cases separately for **Classic LiteGraph** and **Nodes 2.0**, where both renderers are available in the installed ComfyUI version. Switch renderers through the current ComfyUI settings UI; do not assume a setting name from an older frontend.
 
-## Restore natural size
+## Restore natural size and multi-selection
 
 1. Create a workflow with a multiline text/prompt widget, a negative-prompt field, numeric controls, a combo box, and at least one connected input and output.
 2. Record the exact text including line breaks, numeric values, combo selection, and connected sockets. Save the workflow.
