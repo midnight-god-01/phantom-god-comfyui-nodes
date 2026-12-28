@@ -24,6 +24,7 @@ FRONTEND_API_REQUIREMENTS = {
     "src/types/comfy.ts": (
         "getCanvasMenuItems?(canvas: LGraphCanvas)",
         "getNodeMenuItems?(node: LGraphNode)",
+        "selectedItems",
     ),
     "src/lib/litegraph/src/LGraphCanvas.ts": (
         "graph: LGraph",
@@ -33,6 +34,7 @@ FRONTEND_API_REQUIREMENTS = {
         "computeExecutionOrder(",
         "arrange(",
         "setDirtyCanvas(",
+        "selected_nodes",
     ),
     "src/lib/litegraph/src/LGraphNode.ts": (
         "setPos(x: number, y: number): void",
