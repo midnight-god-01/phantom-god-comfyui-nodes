@@ -82,7 +82,7 @@ jobs:
           assert "| 0.46.0 | 1.59.6 |" in readme_text
           assert "| `master` | 1.62.4 |" in readme_text
           assert "| Development frontend snapshot | 1.63.0 (`main`, checked 28 December 2026) |" in readme_text
-          assert "| Phantom God ComfyUI Nodes | **1.9.2** |" in readme_text
+          assert "| Phantom God ComfyUI Nodes | **1.10.0** |" in readme_text
           assert "frontend-only ComfyUI extension" in readme_text
           assert comfy_minimum == ">=0.46.0"
           assert "| Minimum supported ComfyUI | 0.46.0 |" in readme_text
