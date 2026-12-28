@@ -117,21 +117,15 @@ function getSelectedNodesForRestore(canvas, fallbackNode) {
 
 function restoreNaturalSizeForSelection(canvas, node) {
     const nodes = getSelectedNodesForRestore(canvas, node);
-    const resizedGraphs = new Set();
+    let resizedAny = false;
 
     for (const selectedNode of nodes) {
-        if (resizeNodeToNaturalSize(selectedNode) && selectedNode.graph) {
-            resizedGraphs.add(selectedNode.graph);
-        }
+        resizedAny = resizeNodeToNaturalSize(selectedNode) || resizedAny;
     }
 
-    // Redraw each affected graph once, after every selected node is resized.
-    if (resizedGraphs.size === 0) {
+    // A single redraw refreshes the full active canvas after all sizes change.
+    if (resizedAny || node?.graph) {
         node?.graph?.setDirtyCanvas?.(true, true);
-    } else {
-        for (const graph of resizedGraphs) {
-            graph.setDirtyCanvas?.(true, true);
-        }
     }
 }
 function arrangeFloatLeft(canvas) {
