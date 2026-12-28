@@ -222,3 +222,95 @@ test("does not resize or redraw when computeSize returns invalid dimensions", ()
     assert.doesNotThrow(() => restore.callback());
     assert.deepEqual(Array.from(node.size), [400, 260]);
 });
+
+test("restores natural size for every selected node from the node context menu", () => {
+    const extension = loadExtension();
+    const dirtyCalls = [];
+    const createNode = (id, computeWidth, hasWidgets = false) => ({
+        id,
+        size: [700, 500],
+        widgets: hasWidgets ? [{ value: `preserve prompt ${id}` }] : [],
+        properties: { id, keep: true },
+        computeSize() { return [computeWidth, 180 + id]; },
+        setSize(size) { this.size = [...size]; },
+        graph: { setDirtyCanvas(...args) { dirtyCalls.push([id, ...args]); } },
+    });
+    const first = createNode(1, 250, true);
+    const second = createNode(2, 310, false);
+    const ignored = { id: 3, title: "not a node" };
+    const canvas = { selectedItems: new Set([first, second, ignored]) };
+    const [restore] = extension.getNodeMenuItems(first);
+
+    restore.callback();
+
+    assert.deepEqual(Array.from(first.size), [310, 181]);
+    assert.deepEqual(Array.from(second.size), [310, 182]);
+    assert.deepEqual(dirtyCalls, [[1, true, true], [2, true, true]]);
+    assert.equal(first.widgets[0].value, "preserve prompt 1");
+    assert.deepEqual(first.properties, { id: 1, keep: true });
+    assert.deepEqual(second.properties, { id: 2, keep: true });
+});
+
+test("falls back to the context node when only one node is selected", () => {
+    const extension = loadExtension();
+    const fallback = {
+        size: [500, 300],
+        computeSize() { return [240, 130]; },
+        setSize(size) { this.size = [...size]; },
+        graph: { setDirtyCanvas() {} },
+    };
+    const other = {
+        size: [500, 300],
+        computeSize() { return [300, 140]; },
+        setSize(size) { this.size = [...size]; },
+        graph: { setDirtyCanvas() {} },
+    };
+    const canvas = { selectedItems: new Set([other]) };
+    const [restore] = extension.getNodeMenuItems(fallback);
+
+    restore.callback();
+
+    assert.deepEqual(Array.from(fallback.size), [240, 130]);
+    assert.deepEqual(Array.from(other.size), [500, 300]);
+});
+
+test("supports legacy selected_nodes selection collections", () => {
+    const extension = loadExtension();
+    const nodeA = {
+        size: [600, 400],
+        computeSize() { return [200, 120]; },
+        setSize(size) { this.size = [...size]; },
+        graph: { setDirtyCanvas() {} },
+    };
+    const nodeB = {
+        size: [600, 400],
+        computeSize() { return [300, 140]; },
+        setSize(size) { this.size = [...size]; },
+        graph: { setDirtyCanvas() {} },
+    };
+    const canvas = { selected_nodes: { 1: nodeA, 2: nodeB } };
+    const [restore] = extension.getNodeMenuItems(nodeA);
+
+    restore.callback();
+
+    assert.deepEqual(Array.from(nodeA.size), [200, 120]);
+    assert.deepEqual(Array.from(nodeB.size), [300, 140]);
+});
+
+test("handles unsupported selected objects and redraws the context node graph", () => {
+    const extension = loadExtension();
+    let redraws = 0;
+    const fallback = {
+        size: [500, 300],
+        computeSize() { return [240, 130]; },
+        setSize(size) { this.size = [...size]; },
+        graph: { setDirtyCanvas() { redraws += 1; } },
+    };
+    const canvas = { selectedItems: new Set([{ title: "group" }, { title: "reroute" }]) };
+    const [restore] = extension.getNodeMenuItems(fallback);
+
+    restore.callback();
+
+    assert.deepEqual(Array.from(fallback.size), [240, 130]);
+    assert.equal(redraws, 1);
+});
