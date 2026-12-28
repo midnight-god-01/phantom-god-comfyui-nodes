@@ -27,6 +27,8 @@ FRONTEND_API_REQUIREMENTS = {
     ),
     "src/lib/litegraph/src/LGraphCanvas.ts": (
         "graph: LGraph",
+        "get selectedItems(): Set<Positionable>",
+        "get selected_nodes(): Dictionary<LGraphNode>",
     ),
     "src/lib/litegraph/src/LGraph.ts": (
         "links: Map<LinkId, LLink>",

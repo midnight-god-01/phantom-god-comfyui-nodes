@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.0 — 2026-12-28
+
+- Extend **Restore natural size** to multiple selected nodes when invoked from a node context menu.
+- Read the official ComfyUI canvas selection collection and retain a fallback for Classic LiteGraph's legacy `selected_nodes` map.
+- Keep single-node behavior, ignore non-node selected items, and redraw each affected graph once.
+- Preserve widget padding preferences, initial minimum dimensions, and all widget and node data.
+- Add regression coverage for selected nodes, one-node fallback, legacy selection and mixed canvas selections.
+
 ## 1.9.2 — 2026-12-28
 
 - Prevent a failing ComfyUI settings getter from aborting natural-size restoration; use the documented default for the **Always shrink new nodes** setting when settings cannot be read.

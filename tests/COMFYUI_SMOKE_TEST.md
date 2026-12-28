@@ -8,14 +8,16 @@ Record the ComfyUI version, bundled frontend version, browser, operating system,
 
 Run the cases separately for **Classic LiteGraph** and **Nodes 2.0**, where both renderers are available in the installed ComfyUI version. Switch renderers through the current ComfyUI settings UI; do not assume a setting name from an older frontend.
 
-## Restore natural size
+## Restore natural size and multi-selection
 
 1. Create a workflow with a multiline text/prompt widget, a negative-prompt field, numeric controls, a combo box, and at least one connected input and output.
 2. Record the exact text including line breaks, numeric values, combo selection, and connected sockets. Save the workflow.
 3. Manually resize the node substantially wider and taller, then right-click it and select **Restore natural size**.
 4. Confirm that only the node dimensions change. Text (including whitespace and newlines), numeric values, combo selection, node properties, and links must remain unchanged.
-5. Save and reload the workflow. Confirm that all values and links remain intact.
-6. Repeat with a node that has no widgets. It must not receive the extra widget-value width allowance.
+5. Select two or more nodes, manually enlarge each, then right-click one of the selected nodes and choose **Restore natural size**. Confirm that every selected node is resized, while an unselected node is unchanged.
+6. Include a mixed selection containing a node and a group or reroute, if supported. Confirm that only selected nodes are resized.
+7. Save and reload the workflow. Confirm that all values and links remain intact.
+8. Repeat with a node that has no widgets. It must not receive the extra widget-value width allowance.
 
 ## Initial-size setting behavior
 
