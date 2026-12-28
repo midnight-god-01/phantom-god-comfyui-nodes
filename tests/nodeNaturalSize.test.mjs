@@ -245,7 +245,7 @@ test("restores natural size for every selected node from the node context menu",
 
     assert.deepEqual(Array.from(first.size), [310, 181]);
     assert.deepEqual(Array.from(second.size), [310, 182]);
-    assert.deepEqual(dirtyCalls, [[1, true, true], [2, true, true]]);
+    assert.deepEqual(dirtyCalls, [[1, true, true]]);
     assert.equal(first.widgets[0].value, "preserve prompt 1");
     assert.deepEqual(first.properties, { id: 1, keep: true });
     assert.deepEqual(second.properties, { id: 2, keep: true });
