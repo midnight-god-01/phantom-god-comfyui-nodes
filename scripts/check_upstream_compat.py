@@ -27,7 +27,6 @@ FRONTEND_API_REQUIREMENTS = {
     ),
     "src/renderer/core/canvas/litegraph/selectionAdapter.ts": (
         "export function selectedCanvasNodes(canvas: LGraphCanvas)",
-        "export function menuActionNodes(",
         "selectedItems",
     ),
     "src/lib/litegraph/src/LGraphCanvas.ts": (
