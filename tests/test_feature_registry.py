@@ -62,7 +62,7 @@ class FeatureRegistryTests(unittest.TestCase):
         self.assertEqual(package_version, readme_version)
         self.assertEqual(package_version, changelog_version)
         self.assertEqual(package_version, extension_version)
-        self.assertEqual(package_version, "1.9.2")
+        self.assertEqual(package_version, "1.10.0")
 
     def test_readme_documents_minimum_stable_and_development_frontend_baselines(self):
         readme = (ROOT / "README.md").read_text()
