@@ -235,8 +235,11 @@ test("restores natural size for every selected node from the node context menu",
         setSize(size) { this.size = [...size]; },
         graph: { setDirtyCanvas(...args) { dirtyCalls.push([id, ...args]); } },
     });
+    const sharedGraph = { setDirtyCanvas(...args) { dirtyCalls.push(["graph", ...args]); } };
     const first = createNode(1, 250, true);
     const second = createNode(2, 310, false);
+    first.graph = sharedGraph;
+    second.graph = sharedGraph;
     const ignored = { id: 3, title: "not a node" };
     const canvas = { selectedItems: new Set([first, second, ignored]) };
     const [restore] = extension.getNodeMenuItems(first);
@@ -245,7 +248,7 @@ test("restores natural size for every selected node from the node context menu",
 
     assert.deepEqual(Array.from(first.size), [310, 181]);
     assert.deepEqual(Array.from(second.size), [310, 182]);
-    assert.deepEqual(dirtyCalls, [[1, true, true]]);
+    assert.deepEqual(dirtyCalls, [["graph", true, true]]);
     assert.equal(first.widgets[0].value, "preserve prompt 1");
     assert.deepEqual(first.properties, { id: 1, keep: true });
     assert.deepEqual(second.properties, { id: 2, keep: true });
