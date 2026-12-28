@@ -47,7 +47,7 @@ Automated frontend tests use ComfyUI-compatible node fixtures; they do not launc
 - Preserve native ComfyUI behavior where possible. The float-left command delegates to the native `graph.arrange()` method.
 - Add regression tests for ordinary graphs, branching graphs, multiple links, empty graphs, malformed inputs, and cycles when changing arrangement logic.
 
-The frontend API contract is checked against frontend package 1.59.6 (ComfyUI 0.46.0 minimum), 1.61.21 (ComfyUI 0.49.0 stable), and 1.62.3 (ComfyUI development snapshot checked 18 December 2026). The scheduled upstream audit also checks the current stable and development pins. Treat development branches as moving targets and record snapshot dates in documentation.
+The frontend API contract is checked against frontend package 1.59.6 (ComfyUI 0.46.0 minimum), 1.62.3 (ComfyUI 0.50.0 stable), 1.62.4 (ComfyUI development backend pin checked 28 December 2026), and standalone frontend 1.63.0 (released 21 December 2026). The scheduled upstream audit checks the minimum, latest stable, development, and latest standalone-release baselines. Treat development branches as moving targets and record snapshot dates in documentation.
 
 ## Python guidelines
 

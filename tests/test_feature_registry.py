@@ -105,6 +105,8 @@ class FeatureRegistryTests(unittest.TestCase):
             '"LiteGraph.Node.DefaultPadding"',
             "const widgetPadding = node.widgets?.length && !alwaysShrink ? 60 : 0",
             "canvas?.graph",
+            "canvas?.selectedItems",
+            "getSelectedNodesForRestore(canvas, fallbackNode)",
             "links.values()",
             "computeExecutionOrder(false, true)",
             "node.setPos(",

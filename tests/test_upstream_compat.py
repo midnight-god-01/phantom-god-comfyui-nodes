@@ -68,8 +68,7 @@ class UpstreamCompatibilityTests(unittest.TestCase):
             ),
             "src/lib/litegraph/src/LGraphCanvas.ts": (
                 "graph: LGraph "
-                "get selectedItems(): Set<Positionable> "
-                "get selected_nodes(): Dictionary<LGraphNode>"
+                "get selectedItems(): Set<Positionable>"
             ),
             "src/lib/litegraph/src/LGraph.ts": (
                 "links: Map<LinkId, LLink> "

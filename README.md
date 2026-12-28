@@ -178,11 +178,14 @@ See [PUBLISHING.md](PUBLISHING.md) for the release checklist and manual Registry
 │   │   ├── release.yml
 │   │   ├── upstream-compatibility.yml
 │   │   └── validate.yml
+│   ├── dependabot.yml
 │   └── PULL_REQUEST_TEMPLATE.md
-├── features/                       # Future Python workflow-node modules
+├── features/
+│   └── __init__.py                # Automatic Python feature registry
 ├── scripts/
-│   ├── check_upstream_compat.py    # Live upstream frontend API audit
-│   └── extract_release_notes.py    # Current Registry release notes
+│   ├── __init__.py
+│   ├── check_upstream_compat.py   # Live upstream frontend API audit
+│   └── extract_release_notes.py   # Current Registry release notes
 ├── tests/
 │   ├── graphArrange.test.mjs
 │   ├── nodeNaturalSize.test.mjs
@@ -193,6 +196,9 @@ See [PUBLISHING.md](PUBLISHING.md) for the release checklist and manual Registry
 │   └── test_upstream_compat.py
 ├── web/js/graphArrange.js          # ComfyUI frontend extension
 ├── .comfyignore                    # Registry archive exclusions
+├── .editorconfig
+├── .gitattributes
+├── .gitignore
 ├── CHANGELOG.md
 ├── CODE_OF_CONDUCT.md
 ├── CONTRIBUTING.md
