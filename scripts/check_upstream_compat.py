@@ -25,12 +25,10 @@ FRONTEND_API_REQUIREMENTS = {
         "getCanvasMenuItems?(canvas: LGraphCanvas)",
         "getNodeMenuItems?(node: LGraphNode)",
     ),
-    "src/renderer/core/canvas/litegraph/selectionAdapter.ts": (
-        "export function selectedCanvasNodes(canvas: LGraphCanvas)",
-        "selectedItems",
-    ),
     "src/lib/litegraph/src/LGraphCanvas.ts": (
         "graph: LGraph",
+        "get selectedItems(): Set<Positionable>",
+        "get selected_nodes(): Dictionary<LGraphNode>",
     ),
     "src/lib/litegraph/src/LGraph.ts": (
         "links: Map<LinkId, LLink>",
