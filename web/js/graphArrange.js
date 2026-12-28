@@ -123,9 +123,10 @@ function restoreNaturalSizeForSelection(canvas, node) {
         resizedAny = resizeNodeToNaturalSize(selectedNode) || resizedAny;
     }
 
-    // A single redraw refreshes the full active canvas after all sizes change.
-    if (resizedAny || node?.graph) {
-        node?.graph?.setDirtyCanvas?.(true, true);
+    // A single redraw refreshes the active graph after at least one resize succeeds.
+    if (resizedAny) {
+        const graph = canvas?.graph ?? node?.graph;
+        graph?.setDirtyCanvas?.(true, true);
     }
 }
 function arrangeFloatLeft(canvas) {
