@@ -6,12 +6,13 @@ import test from "node:test";
 const source = await readFile(new URL("../web/js/graphArrange.js", import.meta.url), "utf8");
 const entryImport = /^import\s+\{\s*app\s*\}\s+from\s+["']\.\.\/\.\.\/scripts\/app\.js["'];?\s*/m;
 
-function loadExtension({ defaultPadding = false, exposeSettings = true, settingsError = null } = {}) {
+function loadExtension({ defaultPadding = false, exposeSettings = true, settingsError = null, canvas = null } = {}) {
     const script = source.replace(entryImport, "");
     assert.notEqual(script, source, "expected to find and replace the ComfyUI app import");
 
     const extensions = [];
     const app = {
+        canvas,
         registerExtension(extension) {
             extensions.push(extension);
         },
@@ -224,7 +225,6 @@ test("does not resize or redraw when computeSize returns invalid dimensions", ()
 });
 
 test("restores natural size for every selected node from the node context menu", () => {
-    const extension = loadExtension();
     const dirtyCalls = [];
     const createNode = (id, computeWidth, hasWidgets = false) => ({
         id,
@@ -242,6 +242,7 @@ test("restores natural size for every selected node from the node context menu",
     second.graph = sharedGraph;
     const ignored = { id: 3, title: "not a node" };
     const canvas = { selectedItems: new Set([first, second, ignored]) };
+    const extension = loadExtension({ canvas });
     const [restore] = extension.getNodeMenuItems(first);
 
     restore.callback();
@@ -255,7 +256,6 @@ test("restores natural size for every selected node from the node context menu",
 });
 
 test("falls back to the context node when only one node is selected", () => {
-    const extension = loadExtension();
     const fallback = {
         size: [500, 300],
         computeSize() { return [240, 130]; },
@@ -269,6 +269,7 @@ test("falls back to the context node when only one node is selected", () => {
         graph: { setDirtyCanvas() {} },
     };
     const canvas = { selectedItems: new Set([other]) };
+    const extension = loadExtension({ canvas });
     const [restore] = extension.getNodeMenuItems(fallback);
 
     restore.callback();
@@ -278,7 +279,6 @@ test("falls back to the context node when only one node is selected", () => {
 });
 
 test("supports legacy selected_nodes selection collections", () => {
-    const extension = loadExtension();
     const nodeA = {
         size: [600, 400],
         computeSize() { return [200, 120]; },
@@ -292,6 +292,7 @@ test("supports legacy selected_nodes selection collections", () => {
         graph: { setDirtyCanvas() {} },
     };
     const canvas = { selected_nodes: { 1: nodeA, 2: nodeB } };
+    const extension = loadExtension({ canvas });
     const [restore] = extension.getNodeMenuItems(nodeA);
 
     restore.callback();
@@ -301,7 +302,6 @@ test("supports legacy selected_nodes selection collections", () => {
 });
 
 test("handles unsupported selected objects and redraws the context node graph", () => {
-    const extension = loadExtension();
     let redraws = 0;
     const fallback = {
         size: [500, 300],
@@ -310,6 +310,7 @@ test("handles unsupported selected objects and redraws the context node graph", 
         graph: { setDirtyCanvas() { redraws += 1; } },
     };
     const canvas = { selectedItems: new Set([{ title: "group" }, { title: "reroute" }]) };
+    const extension = loadExtension({ canvas });
     const [restore] = extension.getNodeMenuItems(fallback);
 
     restore.callback();
